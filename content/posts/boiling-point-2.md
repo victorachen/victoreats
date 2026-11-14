@@ -10,3 +10,5 @@ serious: true
 ---
 
 this is the best deal in town, less than $30 all in for 2 people, love this so much
+
+My POOP was AWESOME AFTER
