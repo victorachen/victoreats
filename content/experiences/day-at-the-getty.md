@@ -9,7 +9,7 @@ image: "/images/day-at-the-getty.jpg"
 ---
 
 <details>
-<summary>The day in my words · 17 photos</summary>
+<summary>The day in my words · 13 photos</summary>
 
 In search of inspiration, I took the Thursday off and headed to the Getty. I felt like my hobbies of gaming and scrolling were not meaningful, so I was hoping to get some inspiration to paint, photograph, write.
 
@@ -49,7 +49,9 @@ there really only was 2 buildings open to the public, west building 2nd floor ha
 
 loved how violent this was
 
-<img src="/images/day-at-the-getty-8042.jpg" alt="Wall label for Forest of Fontainebleau" loading="lazy">
+*Forest of Fontainebleau, Cluster of Tall Trees Overlooking the Plain of Clair-Bois at the Edge of Bas-Bréau, about 1849–52 — Théodore Rousseau, French, Paris 1812–Barbizon 1867. Oil on canvas.*
+
+*The trees of the Forest of Fontainebleau, just steps from Rousseau’s residence in the village of Barbizon, evoked for the artist an ancient and heroic French past and gave expression to his pantheistic belief in the divinity of natural creation. Situated between two broken trunks, a stalwart oak with extensive branching and a broad canopy is this picture’s chief protagonist, its monumentality underscored by the tiny herdsman and cattle approaching a pool of water nearby. Rousseau’s fluid, dynamic brushwork infuses the bucolic scene with tremendous vital energy. Such grand yet sketch-like paintings posed a serious challenge to traditional notions of “finish.”*
 
 <img src="/images/day-at-the-getty-8043.jpg" alt="Van Gogh, Irises" loading="lazy">
 
@@ -59,17 +61,23 @@ insane in person
 
 the greatest painting ever, happy i got such a good picture of it
 
-<img src="/images/day-at-the-getty-8045.jpg" alt="Wall label for Wheatstacks" loading="lazy">
+*Wheatstacks, Snow Effect, Morning, 1891 — Claude Monet, French, 1840–1926. Oil on canvas.*
+
+*Wheatstacks was the first of Monet’s series paintings. Between the fall of 1890 and the summer of 1891, he painted thirty variations of this motif. The suite recorded what the artist called his “experience” of the wheatstacks near his garden at Giverny during different seasons and times of day. This picture reveals his singular ability to model form and capture light exclusively through strokes and dabs of color.*
 
 <img src="/images/day-at-the-getty-8046.jpg" alt="Monet, The Portal of Rouen Cathedral in Morning Light" loading="lazy">
 
 caught my eye, but the longer i looked at this, the more i didn't know what to do with it
 
-<img src="/images/day-at-the-getty-8047.jpg" alt="Wall label for Rouen Cathedral" loading="lazy">
+*The Portal of Rouen Cathedral in Morning Light, 1894 — Claude Monet, French, 1840–1926. Oil on canvas.*
+
+*Between 1892 and 1894, Monet turned away from his usual landscape subjects and painted thirty views of Rouen Cathedral with a methodical intensity that was unparalleled in his career. For Monet, the Gothic monument was less important as a religious symbol than as a permanent, richly textured surface on which light and atmosphere could play with infinite and colorful variation.*
 
 <img src="/images/day-at-the-getty-8048.jpg" alt="Monet, Sunrise" loading="lazy">
 
-<img src="/images/day-at-the-getty-8049.jpg" alt="Wall label for Sunrise" loading="lazy">
+*Sunrise, 1873 — Claude Monet, French, 1840–1926. Oil on canvas.*
+
+*Monet’s paintings of the northern French harbor of Le Havre in 1873 marked the birth of Impressionism in the popular imagination. The sketchy execution of works such as Sunrise shocked critics of the time, who considered them unfinished “impressions” rather than completed compositions. The remarkably pristine condition of Sunrise preserves the movement of Monet’s brush as it captured the effect of morning light, diffused by fog, shimmering on the water.*
 
 <img src="/images/day-at-the-getty-8050.jpg" alt="View of houses from the hills" loading="lazy">
 
