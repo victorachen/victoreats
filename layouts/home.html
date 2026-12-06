@@ -4,8 +4,8 @@
   {{/* Tab Navigation */}}
   <div class="tab-nav mb4">
     <button class="tab-btn active" id="tab-serious-btn" onclick="showTab('serious')">Serious Eats</button>
-    <button class="tab-btn" id="tab-map-btn" onclick="showTab('map')">Map</button>
     <button class="tab-btn" id="tab-experiences-btn" onclick="showTab('experiences')">Experiences</button>
+    <button class="tab-btn" id="tab-map-btn" onclick="showTab('map')">Map</button>
   </div>
 
   {{ $posts := where .Site.RegularPages "Section" "posts" }}
@@ -38,17 +38,6 @@
     </div>
   </div>
 
-  {{/* Map View — red = eats, green = experiences */}}
-  <div id="view-map" class="tab-content" style="display:none;">
-    <div class="map-filter">
-      <span class="map-legend">
-        <span class="map-legend-dot map-legend-red"></span> Eats
-        <span class="map-legend-dot map-legend-green"></span> Experiences
-      </span>
-    </div>
-    <div id="map" style="height:600px; width:100%; border-radius:8px;"></div>
-  </div>
-
   {{/* Experiences View — newest first */}}
   <div id="view-experiences" class="tab-content" style="display:none;">
     <div class="card-grid">
@@ -79,6 +68,17 @@
     <p class="experiences-empty">No experiences yet. Send the bot a photo with a caption starting
       <code>exp</code> — like <code>exp / Der Rathskeller / 800 Langdon St, Madison WI / live music by the lake</code>.</p>
     {{ end }}
+  </div>
+
+  {{/* Map View — red = eats, green = experiences */}}
+  <div id="view-map" class="tab-content" style="display:none;">
+    <div class="map-filter">
+      <span class="map-legend">
+        <span class="map-legend-dot map-legend-red"></span> Eats
+        <span class="map-legend-dot map-legend-green"></span> Experiences
+      </span>
+    </div>
+    <div id="map" style="height:600px; width:100%; border-radius:8px;"></div>
   </div>
 
 </div>
