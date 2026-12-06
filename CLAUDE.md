@@ -14,27 +14,31 @@ Personal food blog at **victoreats.com**, built with Hugo + GitHub Pages.
 - DNS: 4 A records pointing to GitHub Pages IPs (185.199.108-111.153) + CNAME `www` → `victorachen.github.io.`
 - SSL cert provisioned by GitHub Pages (auto, may take 30 min after DNS changes)
 
-## Site Layout — Four Tabs (restructured 12/6/2026)
+## Site Layout — Three Tabs (restructured 12/6/2026)
 
 **The site is half food blog, half personal experience blog.** Two content
 sections, and Hugo's `Section` is what separates them — not a front-matter flag.
 
 1. **Serious Eats** (default): every page in `content/posts/`. It does **not**
    filter on `serious` any more; the section *is* the filter.
-2. **Search Eats**: keyword + radius-from-address (Nominatim). Covers eats only,
-   which is why the tab says "Search Eats" — experiences are not searchable yet.
-3. **Map**: Leaflet. **Red pins = eats, green pins = experiences.** An entry is
+2. **Map**: Leaflet. **Red pins = eats, green pins = experiences.** An entry is
    pinned only when both `lat` and `lng` are truthy.
-4. **Experiences**: every page in `content/experiences/`, newest first (eats sort
+3. **Experiences**: every page in `content/experiences/`, newest first (eats sort
    by title). Address is optional — without one the entry is a card with no pin.
+
+**There is no search on the site.** The Search tab was removed 12/6/2026 along
+with `runSearch`/`clearSearch`/`useMyLocation`/`haversineDistance` and the
+search-panel CSS. The Nominatim call still in `saveEdit` is the *geocoder*, not
+search — don't delete it while cleaning up.
 
 ### Retired 12/6/2026 — do not reintroduce without asking
 - **Not So Serious Eats**, and the 22 posts in it. Deleted, with photos; archived
   at `claude/victoreats_archive_2026-12-06/` with a restore manifest.
+- **Search Eats** — keyword + radius-from-address search over eats.
 - **Non Eats** — the 40-day 15,000-step challenge grid.
 - **Timer** — the 45-minute Anki card timer and its arcade high-score board.
 - The blue "not so serious" map pins and the "We are taking this very seriously"
-  toggle, and Search's "How Serious Are We?" filter.
+  toggle.
 - `data/steps.json` and `data/high_scores.json` are **still in the repo**,
   unreferenced. The history is kept; nothing renders it.
 
@@ -44,7 +48,7 @@ sections, and Hugo's `Section` is what separates them — not a front-matter fla
 - `layouts/index.json` — JSON array of **both** sections for the map, each entry tagged
   `"kind": "eat"` or `"kind": "experience"`. The map picks the pin colour off `kind`.
 - `layouts/partials/head-additions.html` — Leaflet CDN + custom CSS
-- `static/js/app.js` — Tab switching, Leaflet map, search, inline edit/delete via Cloudflare Worker
+- `static/js/app.js` — Tab switching, Leaflet map, inline edit/delete via Cloudflare Worker
 - `layouts/_partials/tags.html` — Overrides Ananke's tags partial (hidden, tags removed from site)
 - `static/images/` — eat photos; `static/images/experiences/` — experience photos.
   Both committed by the Telegram bot.
