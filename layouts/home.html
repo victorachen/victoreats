@@ -4,7 +4,6 @@
   {{/* Tab Navigation */}}
   <div class="tab-nav mb4">
     <button class="tab-btn active" id="tab-serious-btn" onclick="showTab('serious')">Serious Eats</button>
-    <button class="tab-btn" id="tab-search-btn" onclick="showTab('search')">Search Eats</button>
     <button class="tab-btn" id="tab-map-btn" onclick="showTab('map')">Map</button>
     <button class="tab-btn" id="tab-experiences-btn" onclick="showTab('experiences')">Experiences</button>
   </div>
@@ -17,66 +16,6 @@
     <div class="card-grid">
       {{ range sort $posts "Title" "asc" }}
       <div class="card" data-lat="{{ .Params.lat }}" data-lng="{{ .Params.lng }}">
-        {{ with .Params.image }}
-        <div class="card-img">
-          <img src="{{ . }}" alt="{{ $.Title }}" loading="lazy">
-        </div>
-        {{ end }}
-        <div class="card-body">
-          <h2 class="card-title">
-            <a href="{{ .RelPermalink }}">{{ .Title }}</a>
-          </h2>
-          {{ with .Params.address }}
-          <p class="card-address">{{ . }}</p>
-          {{ end }}
-          <div class="card-review">
-            {{ .Content }}
-          </div>
-          <button class="edit-btn" onclick="openEdit('{{ .File.BaseFileName }}')">Edit</button>
-        </div>
-      </div>
-      {{ end }}
-    </div>
-  </div>
-
-  {{/* Search View — eats only */}}
-  <div id="view-search" class="tab-content" style="display:none;">
-    <div class="search-panel">
-      <div class="search-row">
-        <div class="search-field search-field-grow">
-          <label>Keywords</label>
-          <input type="text" id="search-keyword" placeholder="Search reviews, titles, addresses...">
-        </div>
-      </div>
-      <div class="search-row">
-        <div class="search-field search-field-grow">
-          <label>Near address</label>
-          <div class="search-address-row">
-            <input type="text" id="search-address" placeholder="e.g. 158 Ranch Dr, Milpitas CA">
-            <button type="button" class="search-loc-btn" id="search-loc-btn" onclick="useMyLocation()" title="Use my current location">📍 Use my location</button>
-          </div>
-        </div>
-        <div class="search-field">
-          <label>Radius</label>
-          <select id="search-radius">
-            <option value="5">5 miles</option>
-            <option value="10" selected>10 miles</option>
-            <option value="25">25 miles</option>
-            <option value="50">50 miles</option>
-          </select>
-        </div>
-      </div>
-      <div class="search-row">
-        <div class="search-field search-buttons">
-          <button class="search-btn" id="search-btn" onclick="runSearch()">Search</button>
-          <button class="search-clear-btn" id="search-clear-btn" onclick="clearSearch()">Clear</button>
-        </div>
-      </div>
-    </div>
-    <div id="search-status" class="search-status" style="display:none;"></div>
-    <div id="search-results" class="card-grid">
-      {{ range sort $posts "Title" "asc" }}
-      <div class="card search-card" data-slug="{{ .File.BaseFileName }}" data-lat="{{ .Params.lat }}" data-lng="{{ .Params.lng }}" style="display:none;">
         {{ with .Params.image }}
         <div class="card-img">
           <img src="{{ . }}" alt="{{ $.Title }}" loading="lazy">

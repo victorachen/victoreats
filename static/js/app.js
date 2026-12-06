@@ -1,4 +1,4 @@
-// VictorEats - Tab switching, Leaflet map, search, and inline editing
+// VictorEats - Tab switching, Leaflet map, and inline editing
 
 let map = null;
 let mapInitialized = false;
@@ -9,7 +9,7 @@ const WORKER = 'https://victoreats-edit.vchen2120.workers.dev';
 // ---- Tab switching ----
 
 function showTab(tab) {
-  var tabs = ['serious', 'search', 'map', 'experiences'];
+  var tabs = ['serious', 'map', 'experiences'];
   tabs.forEach(function(t) {
     document.getElementById('view-' + t).style.display = t === tab ? 'block' : 'none';
     document.getElementById('tab-' + t + '-btn').classList.toggle('active', t === tab);
@@ -92,161 +92,6 @@ function initMap() {
       console.error('Failed to load restaurant data:', err);
     });
 }
-
-// ---- Search ----
-
-var userCoords = null;
-
-function useMyLocation() {
-  var btn = document.getElementById('search-loc-btn');
-  var input = document.getElementById('search-address');
-  var status = document.getElementById('search-status');
-
-  if (!navigator.geolocation) {
-    status.textContent = 'Geolocation is not supported by this browser.';
-    status.style.display = 'block';
-    return;
-  }
-
-  btn.disabled = true;
-  btn.textContent = 'Locating...';
-
-  navigator.geolocation.getCurrentPosition(function(pos) {
-    userCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-    input.value = '📍 Current location';
-    btn.disabled = false;
-    btn.textContent = '📍 Use my location';
-  }, function(err) {
-    userCoords = null;
-    btn.disabled = false;
-    btn.textContent = '📍 Use my location';
-    var msg = 'Could not get your location';
-    if (err.code === 1) msg = 'Location permission denied. Enable it in your browser settings.';
-    else if (err.code === 2) msg = 'Location unavailable. Try again or type an address.';
-    else if (err.code === 3) msg = 'Location request timed out.';
-    status.textContent = msg;
-    status.style.display = 'block';
-  }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 });
-}
-
-function haversineDistance(lat1, lng1, lat2, lng2) {
-  var R = 3958.8;
-  var dLat = (lat2 - lat1) * Math.PI / 180;
-  var dLng = (lng2 - lng1) * Math.PI / 180;
-  var a = Math.sin(dLat / 2) * Math.sin(dLat / 2)
-    + Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180)
-    * Math.sin(dLng / 2) * Math.sin(dLng / 2);
-  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-}
-
-async function runSearch() {
-  var keyword = document.getElementById('search-keyword').value.trim().toLowerCase();
-  var address = document.getElementById('search-address').value.trim();
-  var radius = parseFloat(document.getElementById('search-radius').value);
-  var btn = document.getElementById('search-btn');
-  var status = document.getElementById('search-status');
-
-  btn.disabled = true;
-  btn.textContent = 'Searching...';
-  status.style.display = 'none';
-
-  var centerLat = null, centerLng = null, locationName = '';
-
-  try {
-    if (userCoords) {
-      centerLat = userCoords.lat;
-      centerLng = userCoords.lng;
-      locationName = 'your location';
-    } else if (address) {
-      var res = await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q=' + encodeURIComponent(address), {
-        headers: { 'User-Agent': 'VictorEats/1.0' }
-      });
-      var results = await res.json();
-      if (!results.length) {
-        status.textContent = 'Address not found. Try a more specific address.';
-        status.style.display = 'block';
-        return;
-      }
-      centerLat = parseFloat(results[0].lat);
-      centerLng = parseFloat(results[0].lon);
-      locationName = results[0].display_name.split(',').slice(0, 3).join(',');
-    }
-
-    var cards = document.querySelectorAll('#search-results .search-card');
-    var shown = 0;
-
-    cards.forEach(function(card) {
-      var slug = card.dataset.slug;
-      var data = postData[slug];
-      var show = true;
-
-      if (show && keyword) {
-        var haystack = (data.title + ' ' + data.address + ' ' + data.review).toLowerCase();
-        var words = keyword.split(/\s+/);
-        for (var i = 0; i < words.length; i++) {
-          if (haystack.indexOf(words[i]) === -1) { show = false; break; }
-        }
-      }
-
-      if (show && centerLat !== null) {
-        var lat = parseFloat(card.dataset.lat);
-        var lng = parseFloat(card.dataset.lng);
-        if (!lat || !lng) {
-          show = false;
-        } else {
-          var dist = haversineDistance(centerLat, centerLng, lat, lng);
-          if (dist > radius) show = false;
-        }
-      }
-
-      card.style.display = show ? '' : 'none';
-      if (show) shown++;
-    });
-
-    var parts = [];
-    parts.push(shown + ' result' + (shown !== 1 ? 's' : ''));
-    if (keyword) parts.push('matching "' + keyword + '"');
-    if (centerLat !== null) parts.push('within ' + radius + ' miles of ' + locationName);
-    status.textContent = parts.join(' ');
-    status.style.display = 'block';
-  } catch (e) {
-    status.textContent = 'Search failed: ' + e.message;
-    status.style.display = 'block';
-  } finally {
-    btn.disabled = false;
-    btn.textContent = 'Search';
-  }
-}
-
-function clearSearch() {
-  document.getElementById('search-keyword').value = '';
-  document.getElementById('search-address').value = '';
-  document.getElementById('search-radius').value = '10';
-  document.getElementById('search-status').style.display = 'none';
-  userCoords = null;
-  document.querySelectorAll('#search-results .search-card').forEach(function(card) {
-    card.style.display = 'none';
-  });
-}
-
-document.addEventListener('DOMContentLoaded', function() {
-  document.getElementById('search-keyword').addEventListener('keydown', function(e) {
-    if (e.key === 'Enter') runSearch();
-  });
-  var addrInput = document.getElementById('search-address');
-  addrInput.addEventListener('keydown', function(e) {
-    if (e.key === 'Enter') runSearch();
-  });
-  addrInput.addEventListener('input', function() {
-    if (addrInput.value !== '📍 Current location') userCoords = null;
-  });
-  addrInput.addEventListener('focus', function() {
-    if (addrInput.value === '📍 Current location') {
-      addrInput.value = '';
-      userCoords = null;
-    }
-  });
-});
 
 // ---- Edit / Delete ----
 
