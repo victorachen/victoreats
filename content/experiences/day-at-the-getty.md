@@ -9,7 +9,31 @@ image: "/images/day-at-the-getty.jpg"
 ---
 
 <details>
-<summary>Photos (17)</summary>
+<summary>The day in my words · 17 photos</summary>
+
+In search of inspiration, I took the Thursday off and headed to the Getty. I felt like my hobbies of gaming and scrolling were not meaningful, so I was hoping to get some inspiration to paint, photograph, write.
+
+Blogging (and photography) as a medium in which the reader can more quickly extract my thoughts
+
+Quick posts as an inspiration point for me, in the future, that these are the things I was building on in the past. And here is how I was thinking about them. A physical token to remind me that life is not all work. That I can build something tangible outside of work, that my experiences do not just disappear into the abyss.
+
+I think when you make decisions for fun, you want to make them while you are in the mood of fun (and not when you are sad at work). Because when you are in the mood, the world good of things that are happy you wouldn’t otherwise be able to perceive those possibilities when you are not in that same mood. So likewise how you wouldn’t know (or are less likely to know) what makes you happy when you are sad, vice versa. Make plans for the future, when you are happy.
+
+Why does it need to be on a blog? Why not just physical scrap book and journal. Why can’t you print your own photos from digital
+
+Get a book shelf, with scrap books, writing material, pencils, colored pens nicely organized, colored printer
+
+How does one even get into aesthetics? Through the Greeks probably.
+
+Is there a painting class this weekend
+
+Any books I can read on Russian history?
+
+Get into the history of rock and roll (listening album list on x) how do you do anything self guided these days if not in a class? You have to follow a book, and blogging is sort of your
+
+The coolest part of being human is: are you making things or are you consuming - really good rule of thumb. Every morning wake up and ask yourself: what are you going to create? Could be as simple as a: blueberry muffin
+
+Is running the most important thing for me? It is a pre requisite, without it I am not myself. But ca. something be the most important if it is a pre requisite. I guess there is some kind of difference between something logically being the most important (without this structure nothing else can stand on) and the one that is artistically or symbolically or existentially most important, the why you do things. The guiding purpose that you painstakingly do all the boring pre requisites for. Because I don’t live to run. I don’t live to eat. I live to create things.
 
 <img src="/images/day-at-the-getty.jpg" alt="The tram at the Getty station" loading="lazy">
 
