@@ -14,26 +14,51 @@ Personal food blog at **victoreats.com**, built with Hugo + GitHub Pages.
 - DNS: 4 A records pointing to GitHub Pages IPs (185.199.108-111.153) + CNAME `www` → `victorachen.github.io.`
 - SSL cert provisioned by GitHub Pages (auto, may take 30 min after DNS changes)
 
-## Site Layout — Four Tabs
-1. **Serious Eats** (default): Cards for posts with `serious: true` in front matter
-2. **Not So Serious Eats**: Cards for all other posts (default category)
-3. **Search**: Keyword search (titles, addresses, reviews), radius from address (Nominatim geocoder), and "How Serious Are We?" filter
-4. **Map**: Leaflet map — red pins = serious eats, blue pins = not so serious. Checkbox toggle "We are taking this very seriously" hides blue pins
+## Site Layout — Four Tabs (restructured 12/6/2026)
+
+**The site is half food blog, half personal experience blog.** Two content
+sections, and Hugo's `Section` is what separates them — not a front-matter flag.
+
+1. **Serious Eats** (default): every page in `content/posts/`. It does **not**
+   filter on `serious` any more; the section *is* the filter.
+2. **Search Eats**: keyword + radius-from-address (Nominatim). Covers eats only,
+   which is why the tab says "Search Eats" — experiences are not searchable yet.
+3. **Map**: Leaflet. **Red pins = eats, green pins = experiences.** An entry is
+   pinned only when both `lat` and `lng` are truthy.
+4. **Experiences**: every page in `content/experiences/`, newest first (eats sort
+   by title). Address is optional — without one the entry is a card with no pin.
+
+### Retired 12/6/2026 — do not reintroduce without asking
+- **Not So Serious Eats**, and the 22 posts in it. Deleted, with photos; archived
+  at `claude/victoreats_archive_2026-12-06/` with a restore manifest.
+- **Non Eats** — the 40-day 15,000-step challenge grid.
+- **Timer** — the 45-minute Anki card timer and its arcade high-score board.
+- The blue "not so serious" map pins and the "We are taking this very seriously"
+  toggle, and Search's "How Serious Are We?" filter.
+- `data/steps.json` and `data/high_scores.json` are **still in the repo**,
+  unreferenced. The history is kept; nothing renders it.
 
 ## Key Files
 - `hugo.toml` — Site config. `[outputs] home = ["HTML", "RSS", "JSON"]` enables `/index.json` for map data
 - `layouts/home.html` — Main page with list/map tabs (overrides Ananke)
-- `layouts/index.json` — Hugo template generating JSON array of all restaurants (consumed by map JS)
+- `layouts/index.json` — JSON array of **both** sections for the map, each entry tagged
+  `"kind": "eat"` or `"kind": "experience"`. The map picks the pin colour off `kind`.
 - `layouts/partials/head-additions.html` — Leaflet CDN + custom CSS
 - `static/js/app.js` — Tab switching, Leaflet map, search, inline edit/delete via Cloudflare Worker
 - `layouts/_partials/tags.html` — Overrides Ananke's tags partial (hidden, tags removed from site)
-- `static/images/` — Restaurant photos (committed by Telegram bot)
+- `static/images/` — eat photos; `static/images/experiences/` — experience photos.
+  Both committed by the Telegram bot.
 - `static/CNAME` — Domain config for GitHub Pages
-- `content/posts/` — Blog posts as markdown with front matter
-- `scripts/backfill_coords.py` — Backfills missing/zero lat,lng on existing posts (Nominatim → Photon fallback). Uses stdlib only, no deps.
+- `content/posts/` — eats. `content/experiences/` — experiences. Both markdown
+  with front matter; the section decides which tab an entry lands in.
+- `scripts/backfill_coords.py` — Backfills missing/zero lat,lng across **both**
+  `content/posts/` and `content/experiences/` (Nominatim → Photon → Census).
+  Entries with no address are skipped, not retried. Stdlib only, no deps.
 - `.github/workflows/backfill-coords.yml` — Daily cron (`0 12 * * *` UTC = 5am Pacific) running the backfill script; also `workflow_dispatch`
 
-## Post Front Matter Format
+## Front Matter Formats
+
+**Eat** — `content/posts/<slug>.md`, photo at `static/images/<slug>.jpg`:
 ```yaml
 title: "Restaurant Name"
 date: 2026-04-17
@@ -42,11 +67,28 @@ address: "123 Main St, City, CA 12345"
 lat: 37.4323
 lng: -121.8996
 image: "/images/slug.jpg"
-serious: false
+serious: true
 ```
-- `serious: true` puts the post in the "Serious Eats" tab; `false` (or absent) puts it in "Not So Serious Eats"
-- `tags` field is no longer used (removed from display, edit flow, and templates)
-- Posts without lat/lng still appear in list tabs, just not on the map or in radius search
+
+**Experience** — `content/experiences/<slug>.md`, photo at
+`static/images/experiences/<slug>.jpg`:
+```yaml
+title: "Der Rathskeller"
+date: 2026-12-06
+draft: false
+address: "800 Langdon St, Madison, WI 53706"   # optional
+lat: 43.0766                                    # 0.0 when no address
+lng: -89.3993                                   # 0.0 when no address
+image: "/images/experiences/der-rathskeller.jpg"
+```
+
+- `serious` is **vestigial on eats** — kept so the edit modal round-trips it, but
+  no template reads it. Experiences never carry it.
+- Keep `address`/`lat`/`lng` present even when empty (`""`, `0.0`, `0.0`).
+  Dropping the keys is what the backfill and the map both key off.
+- `tags` is no longer used (removed from display, edit flow, and templates).
+- Entries without lat/lng still appear in their tab, just not on the map or in
+  radius search.
 
 ## Inline Editing (Edit/Delete from the Site)
 - Each card has an **Edit** button → modal opens immediately (no passcode, no auth) → save/delete via Cloudflare Worker proxy
@@ -96,6 +138,15 @@ Photon returns `features[0].geometry.coordinates` as `[lng, lat]` (GeoJSON stand
 - Hugo version: 0.160.1 (extended)
 
 ## Gotchas
+- ⚠️ **The bot used to name an image from the pre-collision slug.** A second post
+  with the same title got `content/posts/name-2.md` but still pointed at
+  `name.jpg` — silently overwriting the first post's photo. That is why both
+  "Boiling Point" posts shared one image. Fixed 12/6/2026 by `resolve_slug()` in
+  `victoreats_bot/github_api.py`, which is now called **before** the image is
+  named. Any new publishing path must do the same.
+- ⚠️ **Python's `bool` is a subclass of `int`.** The bot's front-matter
+  serializer must check `isinstance(value, bool)` *before* the int branch, or it
+  writes `serious: True` instead of `serious: true`.
 - Leaflet map must be lazily initialized (only when Map tab is visible) or tiles render incorrectly
 - Hugo JSON output requires `[outputs] home = ["HTML", "RSS", "JSON"]` in config
 - DNS propagation + SSL cert provisioning can take up to 30 min after changes
