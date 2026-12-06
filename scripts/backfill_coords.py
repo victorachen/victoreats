@@ -1,7 +1,7 @@
 """Backfill missing or zero lat/lng on Hugo posts.
 
-Walks content/posts/*.md, finds entries where lat/lng are absent or
-both ~0, geocodes the address via Nominatim → Photon → US Census
+Walks content/posts/*.md and content/experiences/*.md, finding entries
+where lat/lng are absent or both ~0, geocodes the address via Nominatim → Photon → US Census
 Geocoder, and rewrites the front matter in place.
 
 Run from repo root. Used by .github/workflows/backfill-coords.yml.
@@ -17,7 +17,7 @@ import time
 import urllib.parse
 import urllib.request
 
-POSTS_DIR = "content/posts"
+CONTENT_DIRS = ["content/posts", "content/experiences"]
 USER_AGENT = "VictorEats-Backfill/1.0 (victorchenclaude@gmail.com)"
 
 
@@ -119,16 +119,21 @@ def strip_quotes(s: str) -> str:
 
 
 def main(dry_run: bool = False) -> int:
-    if not os.path.isdir(POSTS_DIR):
-        print(f"ERROR: {POSTS_DIR} not found (run from repo root)")
+    dirs = [d for d in CONTENT_DIRS if os.path.isdir(d)]
+    if not dirs:
+        print(f"ERROR: none of {CONTENT_DIRS} found (run from repo root)")
         return 1
+
+    targets = []
+    for d in dirs:
+        for filename in sorted(os.listdir(d)):
+            if filename.endswith(".md") and filename != "_index.md":
+                targets.append((d, filename))
 
     changed = 0
     failed = 0
-    for filename in sorted(os.listdir(POSTS_DIR)):
-        if not filename.endswith(".md"):
-            continue
-        path = os.path.join(POSTS_DIR, filename)
+    for content_dir, filename in targets:
+        path = os.path.join(content_dir, filename)
         with open(path, encoding="utf-8") as f:
             text = f.read()
         fm, body = split_front_matter(text)
@@ -138,10 +143,10 @@ def main(dry_run: bool = False) -> int:
             continue
         address = get_field(fm, "address")
         if not address:
-            print(f"{filename}: no address, skipping")
+            print(f"{path}: no address, skipping")
             continue
         address = strip_quotes(address)
-        print(f"{filename}: geocoding {address!r}")
+        print(f"{path}: geocoding {address!r}")
         coords = geocode(address)
         if not coords:
             print("  failed (all providers)")
@@ -159,7 +164,7 @@ def main(dry_run: bool = False) -> int:
         changed += 1
         time.sleep(1.1)
 
-    print(f"\nUpdated {changed} post(s); {failed} failure(s)")
+    print(f"\nScanned {len(targets)} file(s); updated {changed}; {failed} failure(s)")
     return 0
 
 

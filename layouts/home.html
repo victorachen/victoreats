@@ -4,20 +4,18 @@
   {{/* Tab Navigation */}}
   <div class="tab-nav mb4">
     <button class="tab-btn active" id="tab-serious-btn" onclick="showTab('serious')">Serious Eats</button>
-    <button class="tab-btn" id="tab-notserious-btn" onclick="showTab('notserious')">Not So Serious Eats</button>
-    <button class="tab-btn" id="tab-search-btn" onclick="showTab('search')">Search</button>
+    <button class="tab-btn" id="tab-search-btn" onclick="showTab('search')">Search Eats</button>
     <button class="tab-btn" id="tab-map-btn" onclick="showTab('map')">Map</button>
-    <button class="tab-btn" id="tab-noneats-btn" onclick="showTab('noneats')">Non Eats</button>
-    <button class="tab-btn" id="tab-timer-btn" onclick="showTab('timer')">Timer</button>
+    <button class="tab-btn" id="tab-experiences-btn" onclick="showTab('experiences')">Experiences</button>
   </div>
 
   {{ $posts := where .Site.RegularPages "Section" "posts" }}
+  {{ $experiences := where .Site.RegularPages "Section" "experiences" }}
 
-  {{/* Serious Eats View */}}
+  {{/* Serious Eats View — every post in content/posts/ */}}
   <div id="view-serious" class="tab-content">
     <div class="card-grid">
       {{ range sort $posts "Title" "asc" }}
-      {{ if .Params.serious }}
       <div class="card" data-lat="{{ .Params.lat }}" data-lng="{{ .Params.lng }}">
         {{ with .Params.image }}
         <div class="card-img">
@@ -38,40 +36,10 @@
         </div>
       </div>
       {{ end }}
-      {{ end }}
     </div>
   </div>
 
-  {{/* Not So Serious Eats View */}}
-  <div id="view-notserious" class="tab-content" style="display:none;">
-    <div class="card-grid">
-      {{ range sort $posts "Title" "asc" }}
-      {{ if not .Params.serious }}
-      <div class="card" data-lat="{{ .Params.lat }}" data-lng="{{ .Params.lng }}">
-        {{ with .Params.image }}
-        <div class="card-img">
-          <img src="{{ . }}" alt="{{ $.Title }}" loading="lazy">
-        </div>
-        {{ end }}
-        <div class="card-body">
-          <h2 class="card-title">
-            <a href="{{ .RelPermalink }}">{{ .Title }}</a>
-          </h2>
-          {{ with .Params.address }}
-          <p class="card-address">{{ . }}</p>
-          {{ end }}
-          <div class="card-review">
-            {{ .Content }}
-          </div>
-          <button class="edit-btn" onclick="openEdit('{{ .File.BaseFileName }}')">Edit</button>
-        </div>
-      </div>
-      {{ end }}
-      {{ end }}
-    </div>
-  </div>
-
-  {{/* Search View */}}
+  {{/* Search View — eats only */}}
   <div id="view-search" class="tab-content" style="display:none;">
     <div class="search-panel">
       <div class="search-row">
@@ -99,13 +67,6 @@
         </div>
       </div>
       <div class="search-row">
-        <div class="search-field">
-          <label>How Serious Are We?</label>
-          <select id="search-filter">
-            <option value="all">Not So Serious</option>
-            <option value="serious">Very Serious</option>
-          </select>
-        </div>
         <div class="search-field search-buttons">
           <button class="search-btn" id="search-btn" onclick="runSearch()">Search</button>
           <button class="search-clear-btn" id="search-clear-btn" onclick="clearSearch()">Clear</button>
@@ -115,7 +76,7 @@
     <div id="search-status" class="search-status" style="display:none;"></div>
     <div id="search-results" class="card-grid">
       {{ range sort $posts "Title" "asc" }}
-      <div class="card search-card" data-slug="{{ .File.BaseFileName }}" data-lat="{{ .Params.lat }}" data-lng="{{ .Params.lng }}" data-serious="{{ if .Params.serious }}true{{ else }}false{{ end }}" style="display:none;">
+      <div class="card search-card" data-slug="{{ .File.BaseFileName }}" data-lat="{{ .Params.lat }}" data-lng="{{ .Params.lng }}" style="display:none;">
         {{ with .Params.image }}
         <div class="card-img">
           <img src="{{ . }}" alt="{{ $.Title }}" loading="lazy">
@@ -138,141 +99,56 @@
     </div>
   </div>
 
-  {{/* Map View */}}
+  {{/* Map View — red = eats, green = experiences */}}
   <div id="view-map" class="tab-content" style="display:none;">
     <div class="map-filter">
-      <label class="map-toggle-label">
-        <input type="checkbox" id="map-serious-toggle" onchange="filterMap()">
-        We are taking this very seriously
-      </label>
       <span class="map-legend">
-        <span class="map-legend-dot map-legend-red"></span> Serious
-        <span class="map-legend-dot map-legend-blue"></span> Not So Serious
+        <span class="map-legend-dot map-legend-red"></span> Eats
+        <span class="map-legend-dot map-legend-green"></span> Experiences
       </span>
     </div>
     <div id="map" style="height:600px; width:100%; border-radius:8px;"></div>
   </div>
 
-  {{/* Non Eats View — Step Challenge */}}
-  {{ $steps := .Site.Data.steps }}
-  <div id="view-noneats" class="tab-content" style="display:none;">
-    <div class="steps-header">
-      <h2 class="steps-title">{{ $steps.duration_days }}-Day {{ lang.FormatNumberCustom 0 $steps.goal }}-Step Challenge</h2>
-      <p class="steps-subtitle">Started {{ (time.AsTime $steps.start_date).Format "January 2, 2006" }} · Goal: {{ lang.FormatNumberCustom 0 $steps.goal }} steps/day</p>
-    </div>
-
-    <div class="steps-grid">
-      {{ $start := time.AsTime $steps.start_date }}
-      {{ $goal := $steps.goal }}
-      {{ range $i := seq 0 (sub $steps.duration_days 1) }}
-        {{ $date := $start.AddDate 0 0 $i }}
-        {{ $dateStr := $date.Format "2006-01-02" }}
-        {{ $matches := where $steps.days "date" $dateStr }}
-        {{ $entry := index $matches 0 }}
-        {{ $accomplished := false }}
-        {{ if $entry }}{{ if ge $entry.steps $goal }}{{ $accomplished = true }}{{ end }}{{ end }}
-        {{ $tooltip := printf "Day %d — %s" (add $i 1) ($date.Format "Jan 2") }}
-        {{ if $entry }}{{ $tooltip = printf "%s: %s steps" $tooltip (lang.FormatNumberCustom 0 $entry.steps) }}{{ end }}
-        <div class="steps-cell{{ if $accomplished }} steps-cell-done{{ end }}{{ if $entry }} steps-cell-logged{{ end }}" title="{{ $tooltip }}"{{ if $entry }} onclick="openSteps('{{ $dateStr }}')"{{ end }}>
-          <span class="steps-cell-num">{{ add $i 1 }}</span>
+  {{/* Experiences View — newest first */}}
+  <div id="view-experiences" class="tab-content" style="display:none;">
+    <div class="card-grid">
+      {{ range sort $experiences "Date" "desc" }}
+      <div class="card" data-lat="{{ .Params.lat }}" data-lng="{{ .Params.lng }}">
+        {{ with .Params.image }}
+        <div class="card-img">
+          <img src="{{ . }}" alt="{{ $.Title }}" loading="lazy">
         </div>
-      {{ end }}
-    </div>
-
-    <div class="steps-notes">
-      {{ if $steps.days }}
-        {{ range sort $steps.days "date" "desc" }}
-          {{ $d := time.AsTime .date }}
-          {{ $day := $d.Day }}
-          {{ $suffix := "th" }}
-          {{ $mod10 := mod $day 10 }}
-          {{ $mod100 := mod $day 100 }}
-          {{ if and (ne $mod100 11) (eq $mod10 1) }}{{ $suffix = "st" }}
-          {{ else if and (ne $mod100 12) (eq $mod10 2) }}{{ $suffix = "nd" }}
-          {{ else if and (ne $mod100 13) (eq $mod10 3) }}{{ $suffix = "rd" }}
-          {{ end }}
-          <div class="steps-note">
-            <span class="steps-note-date">{{ $d.Format "January 2" }}{{ $suffix }}</span>
-            <span class="steps-note-count">{{ lang.FormatNumberCustom 0 .steps }} steps</span>
-            {{ with .note }}<span class="steps-note-text">"{{ . }}"</span>{{ end }}
-          </div>
         {{ end }}
-      {{ else }}
-        <p class="steps-empty">No days logged yet. Text the bot "15,000 steps - feeling good!" to start.</p>
+        <div class="card-body">
+          <h2 class="card-title">
+            <a href="{{ .RelPermalink }}">{{ .Title }}</a>
+          </h2>
+          <p class="card-date">{{ .Date.Format "January 2, 2006" }}</p>
+          {{ with .Params.address }}
+          <p class="card-address">{{ . }}</p>
+          {{ end }}
+          <div class="card-review">
+            {{ .Content }}
+          </div>
+          <button class="edit-btn" onclick="openEdit('{{ .File.BaseFileName }}')">Edit</button>
+        </div>
+      </div>
       {{ end }}
     </div>
-  </div>
-
-  {{/* Timer View */}}
-  <div id="view-timer" class="tab-content" style="display:none;">
-    <button class="timer-exit-btn" onclick="showTab('serious')" title="Exit Timer">&times;</button>
-    <div class="timer-layout">
-      <div class="timer-stage">
-        <div class="timer-circle-wrap" onclick="timerClick()" title="Click to log a rep">
-          <svg class="timer-svg" viewBox="0 0 220 220">
-            <circle cx="110" cy="110" r="100" class="timer-track"></circle>
-            <circle cx="110" cy="110" r="100" class="timer-progress" id="timer-progress"></circle>
-          </svg>
-          <div class="timer-display">
-            <div class="timer-time" id="timer-time">0:00</div>
-            <div class="timer-hint" id="timer-hint">Click or press Space to start</div>
-          </div>
-        </div>
-        <button class="timer-reset-btn" onclick="timerReset()">Reset</button>
-      </div>
-      <div class="timer-log">
-        <h3 class="timer-log-title">Cards</h3>
-        <ul id="timer-reps" class="timer-reps"></ul>
-        <p id="timer-reps-empty" class="timer-reps-empty">No cards logged yet.</p>
-        <div class="timer-summary">
-          <div class="timer-summary-left">
-            <div class="timer-stat">Total cards completed: <span id="timer-total-count">0</span></div>
-          </div>
-          <div class="timer-summary-right">
-            <div class="timer-stat-label">Time remaining</div>
-            <div class="timer-remaining" id="timer-remaining">45:00</div>
-          </div>
-        </div>
-        <button class="timer-save-btn" id="timer-save-btn" onclick="openSaveSession()" disabled>Save Session 🎮</button>
-      </div>
-    </div>
-
-    {{/* High Scores */}}
-    <div class="hs-section">
-      <button class="hs-header" onclick="toggleHighScores()" id="hs-header-btn">
-        <span class="hs-title">🕹️ HIGH SCORES</span>
-        <span class="hs-caret" id="hs-caret">▸</span>
-      </button>
-      <div class="hs-body" id="hs-body" style="display:none;">
-        <div id="hs-list" class="hs-list"></div>
-        <p id="hs-empty" class="hs-empty">No sessions logged yet. Finish a round and save your score!</p>
-      </div>
-    </div>
-  </div>
-
-  {{/* Save Session Modal */}}
-  <div id="save-session-modal" class="edit-modal" style="display:none;" onclick="if(event.target===this)closeSaveSession()">
-    <div class="edit-modal-content" style="max-width:420px;">
-      <div class="edit-modal-header">
-        <h3>🎮 Save Session</h3>
-        <button class="edit-modal-close" onclick="closeSaveSession()">&times;</button>
-      </div>
-      <div id="save-session-preview" class="save-session-preview"></div>
-      <label>Session name</label>
-      <input type="text" id="save-session-name" placeholder="e.g. Pharm Block 3" maxlength="40">
-      <div class="edit-actions">
-        <button class="edit-save-btn" onclick="confirmSaveSession()">Save</button>
-        <button class="edit-delete-btn" onclick="closeSaveSession()">Cancel</button>
-      </div>
-    </div>
+    {{ if not $experiences }}
+    <p class="experiences-empty">No experiences yet. Send the bot a photo with a caption starting
+      <code>exp</code> — like <code>exp / Der Rathskeller / 800 Langdon St, Madison WI / live music by the lake</code>.</p>
+    {{ end }}
   </div>
 
 </div>
 
-{{/* Post data for edit form */}}
+{{/* Post data for edit form — both sections */}}
 <script>
 var postData = {
-  {{ range $i, $p := $posts }}
+  {{ $all := union $posts $experiences }}
+  {{ range $i, $p := $all }}
   {{ if $i }},{{ end }}
   "{{ $p.File.BaseFileName }}": {
     "title": {{ $p.Title | jsonify | safeJS }},
@@ -281,70 +157,32 @@ var postData = {
     "lng": {{ $p.Params.lng | default 0 }},
     "image": {{ $p.Params.image | default "" | jsonify | safeJS }},
     "date": "{{ $p.Date.Format "2006-01-02" }}",
+    "section": {{ $p.Section | jsonify | safeJS }},
     "serious": {{ if $p.Params.serious }}true{{ else }}false{{ end }},
     "review": {{ $p.RawContent | jsonify | safeJS }}
   }
   {{ end }}
 };
-
-var stepsData = {
-  {{ range $i, $entry := $steps.days }}
-  {{ if $i }},{{ end }}
-  "{{ $entry.date }}": {
-    "date": {{ $entry.date | jsonify | safeJS }},
-    "steps": {{ $entry.steps }},
-    "note": {{ $entry.note | default "" | jsonify | safeJS }},
-    "image": {{ $entry.image | default "" | jsonify | safeJS }}
-  }
-  {{ end }}
-};
-var stepsGoal = {{ $steps.goal }};
-var stepsStart = "{{ $steps.start_date }}";
 </script>
 
 {{/* Edit Modal */}}
 <div id="edit-modal" class="edit-modal" style="display:none;" onclick="if(event.target===this)closeEdit()">
   <div class="edit-modal-content">
     <div class="edit-modal-header">
-      <h3>Edit Post</h3>
+      <h3 id="edit-modal-title">Edit Post</h3>
       <button class="edit-modal-close" onclick="closeEdit()">&times;</button>
     </div>
     <input type="hidden" id="edit-slug">
     <label>Title</label>
     <input type="text" id="edit-title">
-    <label>Address</label>
+    <label id="edit-address-label">Address</label>
     <input type="text" id="edit-address">
     <label>Review (markdown)</label>
     <textarea id="edit-review" rows="6"></textarea>
-    <div class="edit-serious-row">
-      <label class="edit-radio-label">
-        <input type="radio" name="edit-serious" id="edit-serious-yes" value="true">
-        Serious Eat
-      </label>
-      <label class="edit-radio-label">
-        <input type="radio" name="edit-serious" id="edit-serious-no" value="false" checked>
-        Not So Serious Eat
-      </label>
-    </div>
     <div class="edit-actions">
       <button class="edit-save-btn" id="edit-save-btn" onclick="saveEdit()">Save</button>
       <button class="edit-delete-btn" id="edit-delete-btn" onclick="deletePost()">Delete</button>
     </div>
-  </div>
-</div>
-
-{{/* Steps Day Modal */}}
-<div id="steps-modal" class="edit-modal" style="display:none;" onclick="if(event.target===this)closeSteps()">
-  <div class="edit-modal-content steps-modal-content">
-    <div class="edit-modal-header">
-      <h3 id="steps-modal-title">Day</h3>
-      <button class="edit-modal-close" onclick="closeSteps()">&times;</button>
-    </div>
-    <div id="steps-modal-image-wrap" style="display:none;">
-      <img id="steps-modal-image" src="" alt="">
-    </div>
-    <p id="steps-modal-count" class="steps-modal-count"></p>
-    <p id="steps-modal-note" class="steps-modal-note"></p>
   </div>
 </div>
 

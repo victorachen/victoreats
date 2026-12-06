@@ -9,13 +9,11 @@ const WORKER = 'https://victoreats-edit.vchen2120.workers.dev';
 // ---- Tab switching ----
 
 function showTab(tab) {
-  var tabs = ['serious', 'notserious', 'search', 'map', 'noneats', 'timer'];
+  var tabs = ['serious', 'search', 'map', 'experiences'];
   tabs.forEach(function(t) {
     document.getElementById('view-' + t).style.display = t === tab ? 'block' : 'none';
     document.getElementById('tab-' + t + '-btn').classList.toggle('active', t === tab);
   });
-
-  document.body.classList.toggle('timer-mode', tab === 'timer');
 
   if (tab === 'map') {
     if (!mapInitialized) {
@@ -40,12 +38,12 @@ function makeIcon(color) {
 }
 
 var redIcon = null;
-var blueIcon = null;
+var greenIcon = null;
 
 function initMap() {
   map = L.map('map').setView([37.43, -121.9], 11);
   redIcon = makeIcon('red');
-  blueIcon = makeIcon('blue');
+  greenIcon = makeIcon('green');
 
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
@@ -60,7 +58,7 @@ function initMap() {
       var bounds = [];
       data.forEach(function(item) {
         if (item.lat && item.lng) {
-          var icon = item.serious ? redIcon : blueIcon;
+          var icon = item.kind === 'experience' ? greenIcon : redIcon;
           var marker = L.marker([item.lat, item.lng], { icon: icon }).addTo(map);
 
           var popupHtml = '<div style="max-width:220px;">';
@@ -80,7 +78,7 @@ function initMap() {
           popupHtml += '</div>';
 
           marker.bindPopup(popupHtml);
-          marker._serious = item.serious;
+          marker._kind = item.kind;
           mapMarkers.push(marker);
           bounds.push([item.lat, item.lng]);
         }
@@ -93,17 +91,6 @@ function initMap() {
     .catch(function(err) {
       console.error('Failed to load restaurant data:', err);
     });
-}
-
-function filterMap() {
-  var seriousOnly = document.getElementById('map-serious-toggle').checked;
-  mapMarkers.forEach(function(marker) {
-    if (!seriousOnly || marker._serious) {
-      marker.addTo(map);
-    } else {
-      map.removeLayer(marker);
-    }
-  });
 }
 
 // ---- Search ----
@@ -156,7 +143,6 @@ async function runSearch() {
   var keyword = document.getElementById('search-keyword').value.trim().toLowerCase();
   var address = document.getElementById('search-address').value.trim();
   var radius = parseFloat(document.getElementById('search-radius').value);
-  var filter = document.getElementById('search-filter').value;
   var btn = document.getElementById('search-btn');
   var status = document.getElementById('search-status');
 
@@ -194,9 +180,6 @@ async function runSearch() {
       var data = postData[slug];
       var show = true;
 
-      if (filter === 'serious' && card.dataset.serious !== 'true') show = false;
-      if (filter === 'notserious' && card.dataset.serious === 'true') show = false;
-
       if (show && keyword) {
         var haystack = (data.title + ' ' + data.address + ' ' + data.review).toLowerCase();
         var words = keyword.split(/\s+/);
@@ -224,8 +207,6 @@ async function runSearch() {
     parts.push(shown + ' result' + (shown !== 1 ? 's' : ''));
     if (keyword) parts.push('matching "' + keyword + '"');
     if (centerLat !== null) parts.push('within ' + radius + ' miles of ' + locationName);
-    if (filter === 'serious') parts.push('(serious eats only)');
-    if (filter === 'notserious') parts.push('(not so serious only)');
     status.textContent = parts.join(' ');
     status.style.display = 'block';
   } catch (e) {
@@ -241,7 +222,6 @@ function clearSearch() {
   document.getElementById('search-keyword').value = '';
   document.getElementById('search-address').value = '';
   document.getElementById('search-radius').value = '10';
-  document.getElementById('search-filter').value = 'all';
   document.getElementById('search-status').style.display = 'none';
   userCoords = null;
   document.querySelectorAll('#search-results .search-card').forEach(function(card) {
@@ -274,12 +254,13 @@ function openEdit(slug) {
   var data = postData[slug];
   if (!data) { alert('Post not found'); return; }
 
+  var isExp = data.section === 'experiences';
+  document.getElementById('edit-modal-title').textContent = isExp ? 'Edit Experience' : 'Edit Post';
+  document.getElementById('edit-address-label').textContent = isExp ? 'Address (optional)' : 'Address';
   document.getElementById('edit-slug').value = slug;
   document.getElementById('edit-title').value = data.title;
   document.getElementById('edit-address').value = data.address;
   document.getElementById('edit-review').value = data.review.trim();
-  document.getElementById('edit-serious-yes').checked = data.serious;
-  document.getElementById('edit-serious-no').checked = !data.serious;
   document.getElementById('edit-save-btn').disabled = false;
   document.getElementById('edit-delete-btn').disabled = false;
   document.getElementById('edit-modal').style.display = 'flex';
@@ -294,11 +275,12 @@ async function saveEdit() {
   var title = document.getElementById('edit-title').value;
   var address = document.getElementById('edit-address').value;
   var review = document.getElementById('edit-review').value;
-  var serious = document.getElementById('edit-serious-yes').checked;
   var image = postData[slug].image;
   var date = postData[slug].date;
   var lat = postData[slug].lat;
   var lng = postData[slug].lng;
+  var section = postData[slug].section || 'posts';
+  var isExp = section === 'experiences';
 
   var addressChanged = address !== postData[slug].address;
   var coordsMissing = !lat || !lng;
@@ -306,18 +288,29 @@ async function saveEdit() {
   saveBtn.disabled = true;
 
   try {
-    if (addressChanged || coordsMissing) {
+    // An experience may legitimately have no address — don't geocode or abort on that.
+    if (!address.trim()) {
+      lat = 0;
+      lng = 0;
+    } else if (addressChanged || coordsMissing) {
       saveBtn.textContent = 'Geocoding...';
       var geoRes = await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q=' + encodeURIComponent(address), {
         headers: { 'User-Agent': 'VictorEats/1.0' }
       });
       var geoResults = await geoRes.json();
       if (!geoResults.length) {
-        alert('Could not geocode this address. Save aborted — try a more specific address (street + city + state).');
-        return;
+        if (isExp) {
+          // An experience is worth keeping even without a map pin.
+          lat = 0;
+          lng = 0;
+        } else {
+          alert('Could not geocode this address. Save aborted — try a more specific address (street + city + state).');
+          return;
+        }
+      } else {
+        lat = parseFloat(geoResults[0].lat);
+        lng = parseFloat(geoResults[0].lon);
       }
-      lat = parseFloat(geoResults[0].lat);
-      lng = parseFloat(geoResults[0].lon);
     }
 
     saveBtn.textContent = 'Saving...';
@@ -329,12 +322,14 @@ async function saveEdit() {
       + 'address: "' + address.replace(/"/g, '\\"') + '"\n'
       + 'lat: ' + lat + '\n'
       + 'lng: ' + lng + '\n'
-      + 'image: "' + image + '"\n'
-      + 'serious: ' + serious + '\n'
-      + '---\n\n'
-      + review + '\n';
+      + 'image: "' + image + '"\n';
+    if (!isExp) {
+      // Every surviving eat is a serious eat; keep the field so nothing downstream breaks.
+      md += 'serious: ' + (postData[slug].serious !== false) + '\n';
+    }
+    md += '---\n\n' + review + '\n';
 
-    var path = 'content/posts/' + slug + '.md';
+    var path = 'content/' + section + '/' + slug + '.md';
     var res = await fetch(WORKER + '/contents/' + path);
     if (!res.ok) throw new Error('Failed to fetch file: ' + res.status);
     var fileData = await res.json();
@@ -360,79 +355,19 @@ async function saveEdit() {
   }
 }
 
-// ---- Steps modal ----
-
-function formatDateLong(dateStr) {
-  // dateStr is "YYYY-MM-DD"; build a Date in local time to avoid TZ shift
-  var parts = dateStr.split('-');
-  var d = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
-  var months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
-  var day = d.getDate();
-  var suffix = 'th';
-  var mod10 = day % 10, mod100 = day % 100;
-  if (mod100 !== 11 && mod10 === 1) suffix = 'st';
-  else if (mod100 !== 12 && mod10 === 2) suffix = 'nd';
-  else if (mod100 !== 13 && mod10 === 3) suffix = 'rd';
-  return months[d.getMonth()] + ' ' + day + suffix + ', ' + d.getFullYear();
-}
-
-function dayNumber(dateStr) {
-  var s = stepsStart.split('-');
-  var start = new Date(parseInt(s[0], 10), parseInt(s[1], 10) - 1, parseInt(s[2], 10));
-  var p = dateStr.split('-');
-  var d = new Date(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10));
-  return Math.round((d - start) / 86400000) + 1;
-}
-
-function openSteps(dateStr) {
-  var entry = stepsData[dateStr];
-  if (!entry) return;
-
-  document.getElementById('steps-modal-title').textContent =
-    'Day ' + dayNumber(dateStr) + ' — ' + formatDateLong(dateStr);
-
-  var countEl = document.getElementById('steps-modal-count');
-  var diff = entry.steps - stepsGoal;
-  var diffStr = (diff >= 0 ? '+' : '') + diff.toLocaleString();
-  countEl.textContent = entry.steps.toLocaleString() + ' steps (' + diffStr + ' vs goal)';
-  countEl.classList.toggle('under-goal', entry.steps < stepsGoal);
-
-  var noteEl = document.getElementById('steps-modal-note');
-  if (entry.note) {
-    noteEl.textContent = '"' + entry.note + '"';
-    noteEl.style.display = '';
-  } else {
-    noteEl.style.display = 'none';
-  }
-
-  var imgWrap = document.getElementById('steps-modal-image-wrap');
-  var img = document.getElementById('steps-modal-image');
-  if (entry.image) {
-    img.src = entry.image;
-    img.alt = 'Day ' + dayNumber(dateStr);
-    imgWrap.style.display = '';
-  } else {
-    imgWrap.style.display = 'none';
-    img.src = '';
-  }
-
-  document.getElementById('steps-modal').style.display = 'flex';
-}
-
-function closeSteps() {
-  document.getElementById('steps-modal').style.display = 'none';
-}
+// ---- Delete ----
 
 async function deletePost() {
   if (!confirm('Delete this post permanently?')) return;
 
   var slug = document.getElementById('edit-slug').value;
+  var section = postData[slug].section || 'posts';
 
   document.getElementById('edit-delete-btn').disabled = true;
   document.getElementById('edit-delete-btn').textContent = 'Deleting...';
 
   try {
-    var path = 'content/posts/' + slug + '.md';
+    var path = 'content/' + section + '/' + slug + '.md';
     var res = await fetch(WORKER + '/contents/' + path);
     if (!res.ok) throw new Error('Failed to fetch file: ' + res.status);
     var fileData = await res.json();
@@ -456,342 +391,4 @@ async function deletePost() {
     document.getElementById('edit-delete-btn').disabled = false;
     document.getElementById('edit-delete-btn').textContent = 'Delete';
   }
-}
-
-// ---- Timer (Anki card tracker) ----
-
-var timerRunning = false;
-var timerExpired = false;
-var timerCardStart = 0;
-var timerSessionStart = 0;
-var timerSessionStartEpoch = 0;
-var timerInterval = null;
-var timerCardCount = 0;
-var timerTotalMs = 0;
-var TIMER_RADIUS = 100;
-var TIMER_CIRC = 2 * Math.PI * TIMER_RADIUS;
-var TIMER_SESSION_MS = 45 * 60 * 1000;
-var HS_KEY = 'victoreats-timer-sessions';
-
-function timerFormat(ms) {
-  if (ms < 0) ms = 0;
-  var totalSec = Math.floor(ms / 1000);
-  var mins = Math.floor(totalSec / 60);
-  var secs = totalSec % 60;
-  return mins + ':' + String(secs).padStart(2, '0');
-}
-
-function timerUpdateDisplay() {
-  var elapsed = timerRunning ? Date.now() - timerCardStart : 0;
-  document.getElementById('timer-time').textContent = timerFormat(elapsed);
-
-  // One full sweep per 5 minutes, then loops
-  var progress = (elapsed % 300000) / 300000;
-  var offset = TIMER_CIRC * (1 - progress);
-  var prog = document.getElementById('timer-progress');
-  if (prog) prog.style.strokeDashoffset = offset;
-
-  // Countdown from 45:00
-  var remEl = document.getElementById('timer-remaining');
-  if (timerRunning) {
-    var remaining = TIMER_SESSION_MS - (Date.now() - timerSessionStart);
-    if (remaining <= 0) {
-      remEl.textContent = "Time's up!";
-      remEl.classList.add('timer-remaining-done');
-      if (!timerExpired) timerLockSession();
-    } else {
-      remEl.textContent = timerFormat(remaining);
-      remEl.classList.toggle('timer-remaining-low', remaining < 5 * 60 * 1000);
-    }
-  } else {
-    remEl.textContent = timerFormat(TIMER_SESSION_MS);
-    remEl.classList.remove('timer-remaining-low', 'timer-remaining-done');
-  }
-}
-
-function timerLockSession() {
-  timerExpired = true;
-  timerRunning = false;
-  if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
-  document.getElementById('timer-time').textContent = "PENCILS DOWN";
-  document.getElementById('timer-hint').textContent = 'Save your session to record it';
-  document.querySelector('.timer-circle-wrap').classList.add('timer-locked');
-  // Freeze the ring full so it visually reads "complete"
-  var prog = document.getElementById('timer-progress');
-  if (prog) prog.style.strokeDashoffset = 0;
-}
-
-function timerClick() {
-  if (timerExpired) return;
-  if (!timerRunning) {
-    timerCardStart = Date.now();
-    timerSessionStart = Date.now();
-    timerSessionStartEpoch = Date.now();
-    timerRunning = true;
-    document.getElementById('timer-hint').textContent = 'Click or Space = next card';
-    timerInterval = setInterval(timerUpdateDisplay, 100);
-    timerUpdateDisplay();
-    return;
-  }
-  // Log the card
-  var elapsed = Date.now() - timerCardStart;
-  timerCardCount++;
-  timerTotalMs += elapsed;
-  var li = document.createElement('li');
-  li.className = 'timer-rep';
-  li.innerHTML = '<span class="timer-rep-num">Card ' + timerCardCount + ':</span> <span class="timer-rep-time">' + timerFormat(elapsed) + '</span>';
-  var list = document.getElementById('timer-reps');
-  list.insertBefore(li, list.firstChild);
-  document.getElementById('timer-reps-empty').style.display = 'none';
-  document.getElementById('timer-total-count').textContent = timerCardCount;
-  document.getElementById('timer-save-btn').disabled = false;
-  // Reset for next card
-  timerCardStart = Date.now();
-  timerUpdateDisplay();
-}
-
-function timerReset() {
-  if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
-  timerRunning = false;
-  timerExpired = false;
-  timerCardCount = 0;
-  timerCardStart = 0;
-  timerSessionStart = 0;
-  timerSessionStartEpoch = 0;
-  timerTotalMs = 0;
-  document.getElementById('timer-time').textContent = '0:00';
-  document.getElementById('timer-hint').textContent = 'Click or press Space to start';
-  document.querySelector('.timer-circle-wrap').classList.remove('timer-locked');
-  document.getElementById('timer-reps').innerHTML = '';
-  document.getElementById('timer-reps-empty').style.display = '';
-  document.getElementById('timer-total-count').textContent = '0';
-  document.getElementById('timer-save-btn').disabled = true;
-  var remEl = document.getElementById('timer-remaining');
-  remEl.textContent = timerFormat(TIMER_SESSION_MS);
-  remEl.classList.remove('timer-remaining-low', 'timer-remaining-done');
-  var prog = document.getElementById('timer-progress');
-  if (prog) prog.style.strokeDashoffset = TIMER_CIRC;
-}
-
-// ---- Spacebar shortcut: log next card when on Timer tab ----
-document.addEventListener('keydown', function(e) {
-  if (e.code !== 'Space' && e.key !== ' ') return;
-  if (!document.body.classList.contains('timer-mode')) return;
-  // Don't hijack space inside text fields
-  var t = e.target;
-  if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
-  // Don't fire while save modal is open
-  var modal = document.getElementById('save-session-modal');
-  if (modal && modal.style.display !== 'none') return;
-  e.preventDefault();
-  timerClick();
-});
-
-// ---- High Scores (sessions saved to repo JSON via Cloudflare Worker) ----
-// Local cache so the UI can show something instantly while remote loads.
-
-var HS_PATH = 'data/high_scores.json';
-var hsSha = null;
-var hsLoading = false;
-
-function timerCacheGet() {
-  try {
-    var raw = localStorage.getItem(HS_KEY);
-    return raw ? JSON.parse(raw) : [];
-  } catch (e) { return []; }
-}
-
-function timerCacheSet(sessions) {
-  try { localStorage.setItem(HS_KEY, JSON.stringify(sessions)); } catch (e) {}
-}
-
-async function timerLoadSessionsRemote() {
-  var res = await fetch(WORKER + '/contents/' + HS_PATH);
-  if (res.status === 404) {
-    hsSha = null;
-    return [];
-  }
-  if (!res.ok) throw new Error('Load failed: ' + res.status);
-  var fileData = await res.json();
-  hsSha = fileData.sha;
-  var content = decodeURIComponent(escape(atob(fileData.content.replace(/\n/g, ''))));
-  var sessions;
-  try { sessions = JSON.parse(content); } catch (e) { sessions = []; }
-  if (!Array.isArray(sessions)) sessions = [];
-  timerCacheSet(sessions);
-  return sessions;
-}
-
-async function timerSaveSessionsRemote(sessions, message) {
-  if (hsSha === null) {
-    // First-ever save: refresh once in case the file was just created elsewhere
-    await timerLoadSessionsRemote();
-  }
-  var body = JSON.stringify(sessions, null, 2) + '\n';
-  var payload = {
-    message: message || 'Update high scores',
-    content: btoa(unescape(encodeURIComponent(body)))
-  };
-  if (hsSha) payload.sha = hsSha;
-  var res = await fetch(WORKER + '/contents/' + HS_PATH, {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload)
-  });
-  if (res.status === 409 || res.status === 422) {
-    // SHA mismatch — refetch and retry once with merge
-    var fresh = await timerLoadSessionsRemote();
-    var existingIds = new Set(fresh.map(function(s) { return s.startEpoch; }));
-    sessions.forEach(function(s) { if (!existingIds.has(s.startEpoch)) fresh.push(s); });
-    return timerSaveSessionsRemote(fresh, message);
-  }
-  if (!res.ok) throw new Error('Save failed: ' + res.status);
-  var updated = await res.json();
-  hsSha = updated.content && updated.content.sha;
-  timerCacheSet(sessions);
-  return sessions;
-}
-
-function timerFormatClock(epochMs) {
-  var d = new Date(epochMs);
-  var h = d.getHours();
-  var m = d.getMinutes();
-  var ampm = h >= 12 ? 'PM' : 'AM';
-  h = h % 12; if (h === 0) h = 12;
-  return h + ':' + String(m).padStart(2, '0') + ' ' + ampm;
-}
-
-function timerFormatDate(epochMs) {
-  var d = new Date(epochMs);
-  return (d.getMonth() + 1) + '/' + d.getDate() + '/' + String(d.getFullYear()).slice(2);
-}
-
-function openSaveSession() {
-  if (timerCardCount === 0) return;
-  var avg = Math.round(timerTotalMs / timerCardCount);
-  var html = '<div class="ssp-row"><span>Cards completed:</span><strong>' + timerCardCount + '</strong></div>' +
-             '<div class="ssp-row"><span>Total time spent:</span><strong>' + timerFormat(timerTotalMs) + '</strong></div>' +
-             '<div class="ssp-row"><span>Avg per card:</span><strong>' + timerFormat(avg) + '</strong></div>' +
-             '<div class="ssp-row"><span>Started:</span><strong>' + timerFormatClock(timerSessionStartEpoch) + '</strong></div>' +
-             '<div class="ssp-row"><span>Ended:</span><strong>' + timerFormatClock(Date.now()) + '</strong></div>';
-  document.getElementById('save-session-preview').innerHTML = html;
-  document.getElementById('save-session-name').value = '';
-  document.getElementById('save-session-modal').style.display = 'flex';
-  setTimeout(function() { document.getElementById('save-session-name').focus(); }, 50);
-}
-
-function closeSaveSession() {
-  document.getElementById('save-session-modal').style.display = 'none';
-}
-
-async function confirmSaveSession() {
-  var name = document.getElementById('save-session-name').value.trim();
-  if (!name) name = 'Session ' + timerFormatDate(Date.now());
-  var session = {
-    name: name,
-    startEpoch: timerSessionStartEpoch,
-    endEpoch: Date.now(),
-    totalCards: timerCardCount,
-    totalMs: timerTotalMs,
-    avgMs: Math.round(timerTotalMs / timerCardCount)
-  };
-  var btn = document.querySelector('#save-session-modal .edit-save-btn');
-  btn.disabled = true;
-  btn.textContent = 'Saving...';
-  try {
-    var sessions = await timerLoadSessionsRemote();
-    sessions.push(session);
-    await timerSaveSessionsRemote(sessions, 'Add session: ' + name);
-  } catch (e) {
-    // Offline / save failed — keep locally so it's not lost
-    var local = timerCacheGet();
-    local.push(session);
-    timerCacheSet(local);
-    alert('Couldn\'t reach the cloud — saved locally only. Error: ' + e.message);
-  } finally {
-    btn.disabled = false;
-    btn.textContent = 'Save';
-  }
-  closeSaveSession();
-  timerReset();
-  renderHighScores();
-  document.getElementById('hs-body').style.display = 'block';
-  document.getElementById('hs-caret').textContent = '▾';
-}
-
-function toggleHighScores() {
-  var body = document.getElementById('hs-body');
-  var caret = document.getElementById('hs-caret');
-  var open = body.style.display !== 'none';
-  body.style.display = open ? 'none' : 'block';
-  caret.textContent = open ? '▸' : '▾';
-  if (!open) renderHighScores();
-}
-
-function renderHighScoresFromList(sessions) {
-  var list = document.getElementById('hs-list');
-  var empty = document.getElementById('hs-empty');
-  if (!sessions.length) {
-    list.innerHTML = '';
-    empty.style.display = '';
-    empty.textContent = 'No sessions logged yet. Finish a round and save your score!';
-    return;
-  }
-  empty.style.display = 'none';
-  var sorted = sessions.slice().sort(function(a, b) { return a.avgMs - b.avgMs; });
-  var html = '<table class="hs-table"><thead><tr>' +
-    '<th>#</th><th>Name</th><th>Date</th><th>Cards</th><th>Total</th><th>Avg/Card</th><th>Start</th><th>End</th><th></th>' +
-    '</tr></thead><tbody>';
-  sorted.forEach(function(s, i) {
-    html += '<tr>' +
-      '<td class="hs-rank">' + (i + 1) + '</td>' +
-      '<td class="hs-name">' + (s.name || '').replace(/</g, '&lt;') + '</td>' +
-      '<td>' + timerFormatDate(s.startEpoch) + '</td>' +
-      '<td>' + s.totalCards + '</td>' +
-      '<td>' + timerFormat(s.totalMs) + '</td>' +
-      '<td class="hs-avg">' + timerFormat(s.avgMs) + '</td>' +
-      '<td>' + timerFormatClock(s.startEpoch) + '</td>' +
-      '<td>' + timerFormatClock(s.endEpoch) + '</td>' +
-      '<td><button class="hs-del" onclick="deleteSession(' + s.startEpoch + ')" title="Delete">&times;</button></td>' +
-      '</tr>';
-  });
-  html += '</tbody></table>';
-  list.innerHTML = html;
-}
-
-async function renderHighScores() {
-  if (hsLoading) return;
-  hsLoading = true;
-  // Show cached immediately
-  renderHighScoresFromList(timerCacheGet());
-  var empty = document.getElementById('hs-empty');
-  try {
-    var sessions = await timerLoadSessionsRemote();
-    renderHighScoresFromList(sessions);
-  } catch (e) {
-    if (!timerCacheGet().length) {
-      empty.style.display = '';
-      empty.textContent = 'Offline — showing nothing. Reconnect to load scores.';
-    }
-  } finally {
-    hsLoading = false;
-  }
-}
-
-async function deleteSession(startEpoch) {
-  if (!confirm('Delete this session?')) return;
-  try {
-    var sessions = await timerLoadSessionsRemote();
-    sessions = sessions.filter(function(s) { return s.startEpoch !== startEpoch; });
-    await timerSaveSessionsRemote(sessions, 'Delete session');
-    renderHighScoresFromList(sessions);
-  } catch (e) {
-    alert('Delete failed: ' + e.message);
-  }
-}
-
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', renderHighScores);
-} else {
-  renderHighScores();
 }

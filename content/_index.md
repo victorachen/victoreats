@@ -1,4 +1,4 @@
 ---
 title: "Victor Eats"
-description: "Food adventures and reviews"
+description: "Food reviews and experiences by Victor Chen"
 ---

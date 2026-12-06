@@ -1,6 +1,8 @@
 {{- $posts := where .Site.RegularPages "Section" "posts" -}}
+{{- $experiences := where .Site.RegularPages "Section" "experiences" -}}
+{{- $all := union $posts $experiences -}}
 [
-{{- range $i, $p := $posts -}}
+{{- range $i, $p := $all -}}
   {{- if $i }},{{ end }}
   {
     "title": {{ $p.Title | jsonify }},
@@ -9,6 +11,7 @@
     "lng": {{ $p.Params.lng | default 0 }},
     "image": {{ $p.Params.image | default "" | jsonify }},
     "review": {{ $p.Plain | truncate 200 | jsonify }},
+    "kind": {{ if eq $p.Section "experiences" }}"experience"{{ else }}"eat"{{ end }},
     "serious": {{ if $p.Params.serious }}true{{ else }}false{{ end }},
     "permalink": {{ $p.RelPermalink | jsonify }}
   }
