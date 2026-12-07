@@ -171,6 +171,11 @@ async function saveEdit() {
     if (!isExp) {
       // Every surviving eat is a serious eat; keep the field so nothing downstream breaks.
       md += 'serious: ' + (postData[slug].serious !== false) + '\n';
+      // Round-trip the region/classification fields so an edit doesn't drop them.
+      if (postData[slug].region) md += 'region: "' + postData[slug].region.replace(/"/g, '\\"') + '"\n';
+      if (postData[slug].cuisine) md += 'cuisine: "' + postData[slug].cuisine.replace(/"/g, '\\"') + '"\n';
+      if (postData[slug].city) md += 'city: "' + postData[slug].city.replace(/"/g, '\\"') + '"\n';
+      if (postData[slug].featured_image) md += 'featured_image: "' + postData[slug].featured_image.replace(/"/g, '\\"') + '"\n';
     }
     md += '---\n\n' + review + '\n';
 
