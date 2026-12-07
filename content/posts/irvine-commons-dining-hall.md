@@ -6,6 +6,10 @@ address: "1200 E Colton Ave, Redlands, CA 92373"
 lat: 34.0624947
 lng: -117.1654414
 image: "/images/irvine-commons-dining-hall.jpg"
+featured_image: "/images/irvine-commons-dining-hall.jpg"
+region: "Inland"
+cuisine: "Dining Hall"
+city: "Redlands"
 serious: true
 ---
 
