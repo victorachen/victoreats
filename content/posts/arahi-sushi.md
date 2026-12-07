@@ -6,6 +6,10 @@ address: "240 Castro St, Mountain View, CA 94041"
 lat: 37.3933354
 lng: -122.079555
 image: "/images/arahi-sushi.jpg"
+featured_image: "/images/arahi-sushi.jpg"
+region: "Bay Area"
+cuisine: "Sushi"
+city: "Mountain View"
 serious: true
 ---
 
