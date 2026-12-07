@@ -6,6 +6,10 @@ address: "1570 Stockton St, San Francisco, CA 94133"
 lat: 37.8003332
 lng: -122.4090513
 image: "/images/tonys-pizza.jpg"
+featured_image: "/images/tonys-pizza.jpg"
+region: "Bay Area"
+cuisine: "Pizza"
+city: "San Francisco"
 serious: true
 ---
 
