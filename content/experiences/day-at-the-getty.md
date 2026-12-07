@@ -7,6 +7,18 @@ lat: 34.0769513
 lng: -118.475712
 image: "/images/day-at-the-getty.jpg"
 ---
+<style>
+@media (min-width: 60rem) {
+  .page-day-at-the-getty img.landscape {
+    display: block;
+    width: min(1100px, 92vw);
+    max-width: none;
+    margin-left: 50%;
+    transform: translateX(-50%);
+  }
+}
+</style>
+
 
 <details>
 <summary>The day in my words · 13 photos</summary>
@@ -35,17 +47,17 @@ The coolest part of being human is: are you making things or are you consuming -
 
 Is running the most important thing for me? It is a pre requisite, without it I am not myself. But ca. something be the most important if it is a pre requisite. I guess there is some kind of difference between something logically being the most important (without this structure nothing else can stand on) and the one that is artistically or symbolically or existentially most important, the why you do things. The guiding purpose that you painstakingly do all the boring pre requisites for. Because I don’t live to run. I don’t live to eat. I live to create things.
 
-<img src="/images/day-at-the-getty.jpg" alt="The tram at the Getty station" loading="lazy">
+<img class="landscape" src="/images/day-at-the-getty.jpg" alt="The tram at the Getty station" loading="lazy">
 
 the tram separation up into the museum creates such a peaceful separation from everything else going on in the outside world (especially on a weekday)
 
 <img src="/images/day-at-the-getty-8039.jpg" alt="Tram tracks curving down the hill" loading="lazy">
 
-<img src="/images/day-at-the-getty-8040.jpg" alt="Getty courtyard with fountain" loading="lazy">
+<img class="landscape" src="/images/day-at-the-getty-8040.jpg" alt="Getty courtyard with fountain" loading="lazy">
 
 there really only was 2 buildings open to the public, west building 2nd floor had the 3 monet paintings
 
-<img src="/images/day-at-the-getty-8041.jpg" alt="Rousseau, Forest of Fontainebleau" loading="lazy">
+<img class="landscape" src="/images/day-at-the-getty-8041.jpg" alt="Rousseau, Forest of Fontainebleau" loading="lazy">
 
 loved how violent this was
 
@@ -53,11 +65,11 @@ loved how violent this was
 
 *The trees of the Forest of Fontainebleau, just steps from Rousseau’s residence in the village of Barbizon, evoked for the artist an ancient and heroic French past and gave expression to his pantheistic belief in the divinity of natural creation. Situated between two broken trunks, a stalwart oak with extensive branching and a broad canopy is this picture’s chief protagonist, its monumentality underscored by the tiny herdsman and cattle approaching a pool of water nearby. Rousseau’s fluid, dynamic brushwork infuses the bucolic scene with tremendous vital energy. Such grand yet sketch-like paintings posed a serious challenge to traditional notions of “finish.”*
 
-<img src="/images/day-at-the-getty-8043.jpg" alt="Van Gogh, Irises" loading="lazy">
+<img class="landscape" src="/images/day-at-the-getty-8043.jpg" alt="Van Gogh, Irises" loading="lazy">
 
 insane in person
 
-<img src="/images/day-at-the-getty-8044.jpg" alt="Monet, Wheatstacks, Snow Effect, Morning" loading="lazy">
+<img class="landscape" src="/images/day-at-the-getty-8044.jpg" alt="Monet, Wheatstacks, Snow Effect, Morning" loading="lazy">
 
 the greatest painting ever, happy i got such a good picture of it
 
@@ -73,24 +85,24 @@ caught my eye, but the longer i looked at this, the more i didn't know what to d
 
 *Between 1892 and 1894, Monet turned away from his usual landscape subjects and painted thirty views of Rouen Cathedral with a methodical intensity that was unparalleled in his career. For Monet, the Gothic monument was less important as a religious symbol than as a permanent, richly textured surface on which light and atmosphere could play with infinite and colorful variation.*
 
-<img src="/images/day-at-the-getty-8048.jpg" alt="Monet, Sunrise" loading="lazy">
+<img class="landscape" src="/images/day-at-the-getty-8048.jpg" alt="Monet, Sunrise" loading="lazy">
 
 *Sunrise, 1873 — Claude Monet, French, 1840–1926. Oil on canvas.*
 
 *Monet’s paintings of the northern French harbor of Le Havre in 1873 marked the birth of Impressionism in the popular imagination. The sketchy execution of works such as Sunrise shocked critics of the time, who considered them unfinished “impressions” rather than completed compositions. The remarkably pristine condition of Sunrise preserves the movement of Monet’s brush as it captured the effect of morning light, diffused by fog, shimmering on the water.*
 
-<img src="/images/day-at-the-getty-8050.jpg" alt="View of houses from the hills" loading="lazy">
+<img class="landscape" src="/images/day-at-the-getty-8050.jpg" alt="View of houses from the hills" loading="lazy">
 
 views from the hills
 
-<img src="/images/day-at-the-getty-8051.jpg" alt="Dusk city view with freeway traffic" loading="lazy">
+<img class="landscape" src="/images/day-at-the-getty-8051.jpg" alt="Dusk city view with freeway traffic" loading="lazy">
 
 LA rush hour
 
-<img src="/images/day-at-the-getty-8052.jpg" alt="Getty building at dusk" loading="lazy">
+<img class="landscape" src="/images/day-at-the-getty-8052.jpg" alt="Getty building at dusk" loading="lazy">
 
 <img src="/images/day-at-the-getty-8053.jpg" alt="Getty walkway with lamps" loading="lazy">
 
-<img src="/images/day-at-the-getty-8054.jpg" alt="Downtown LA skyline at dusk" loading="lazy">
+<img class="landscape" src="/images/day-at-the-getty-8054.jpg" alt="Downtown LA skyline at dusk" loading="lazy">
 
 </details>
