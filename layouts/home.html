@@ -3,7 +3,7 @@
 
   {{/* Tab Navigation */}}
   <div class="tab-nav mb4">
-    <button class="tab-btn active" id="tab-serious-btn" onclick="showTab('serious')">Serious Eats</button>
+    <button class="tab-btn active" id="tab-serious-btn" onclick="showTab('serious')">Regions</button>
     <button class="tab-btn" id="tab-experiences-btn" onclick="showTab('experiences')">Experiences</button>
     <button class="tab-btn" id="tab-map-btn" onclick="showTab('map')">Map</button>
   </div>
@@ -11,31 +11,55 @@
   {{ $posts := where .Site.RegularPages "Section" "posts" }}
   {{ $experiences := where .Site.RegularPages "Section" "experiences" }}
 
-  {{/* Serious Eats View — every post in content/posts/ */}}
+  {{/* Regions View — restaurants grouped by region */}}
   <div id="view-serious" class="tab-content">
-    <div class="card-grid">
-      {{ range sort $posts "Title" "asc" }}
-      <div class="card" data-lat="{{ .Params.lat }}" data-lng="{{ .Params.lng }}">
-        {{ with .Params.image }}
-        <div class="card-img">
-          <img src="{{ . }}" alt="{{ $.Title }}" loading="lazy">
-        </div>
-        {{ end }}
-        <div class="card-body">
-          <h2 class="card-title">
-            <a href="{{ .RelPermalink }}">{{ .Title }}</a>
-          </h2>
-          {{ with .Params.address }}
-          <p class="card-address">{{ . }}</p>
-          {{ end }}
-          <div class="card-review">
-            {{ .Content }}
-          </div>
-          <button class="edit-btn" onclick="openEdit('{{ .File.BaseFileName }}')">Edit</button>
-        </div>
-      </div>
+    {{ $regions := slice "West LA" "626 area" "Inland" "Bay Area" "Other" }}
+    {{ $sorted := sort $posts "Title" "asc" }}
+
+    <div class="region-tiles">
+      {{ range $regions }}
+      {{ $r := . }}
+      {{ $n := 0 }}
+      {{ range $sorted }}{{ if eq (.Params.region | default "Other") $r }}{{ $n = add $n 1 }}{{ end }}{{ end }}
+      <button class="region-tile{{ if eq $r "West LA" }} active{{ end }}" id="tile-{{ $r | urlize }}" onclick="showRegion('{{ $r }}')">
+        <span class="region-tile-name">{{ $r }}</span>
+        <span class="region-tile-count">{{ $n }} spot{{ if ne $n 1 }}s{{ end }}</span>
+      </button>
       {{ end }}
     </div>
+
+    {{ range $regions }}
+    {{ $r := . }}
+    <div id="region-{{ $r | urlize }}" class="region-list"{{ if ne $r "West LA" }} style="display:none;"{{ end }}>
+      {{ $found := false }}
+      {{ range $sorted }}
+      {{ if eq (.Params.region | default "Other") $r }}
+      {{ $found = true }}
+      <div class="region-row">
+        <a class="region-name" href="{{ .RelPermalink }}">{{ .Title }}</a>
+        {{ with .Params.cuisine }}<span class="region-cuisine">{{ . }}</span>{{ end }}
+        {{ with .Params.address }}<span class="region-address">{{ . }}</span>{{ end }}
+        {{ with .Params.city }}<span class="region-city">{{ . }}</span>{{ end }}
+        <button class="edit-btn" onclick="openEdit('{{ .File.BaseFileName }}')">Edit</button>
+      </div>
+      {{ end }}
+      {{ end }}
+      {{ if not $found }}<p class="region-empty">No spots here yet.</p>{{ end }}
+    </div>
+    {{ end }}
+
+    <script>
+    function showRegion(region) {
+      var regions = ['West LA', '626 area', 'Inland', 'Bay Area', 'Other'];
+      regions.forEach(function(r) {
+        var slug = r.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+        var list = document.getElementById('region-' + slug);
+        if (list) list.style.display = (r === region) ? 'flex' : 'none';
+        var tile = document.getElementById('tile-' + slug);
+        if (tile) tile.classList.toggle('active', r === region);
+      });
+    }
+    </script>
   </div>
 
   {{/* Experiences View — newest first */}}
@@ -98,6 +122,10 @@ var postData = {
     "date": "{{ $p.Date.Format "2006-01-02" }}",
     "section": {{ $p.Section | jsonify | safeJS }},
     "serious": {{ if $p.Params.serious }}true{{ else }}false{{ end }},
+    "region": {{ $p.Params.region | default "" | jsonify | safeJS }},
+    "cuisine": {{ $p.Params.cuisine | default "" | jsonify | safeJS }},
+    "city": {{ $p.Params.city | default "" | jsonify | safeJS }},
+    "featured_image": {{ $p.Params.featured_image | default "" | jsonify | safeJS }},
     "review": {{ $p.RawContent | jsonify | safeJS }}
   }
   {{ end }}
