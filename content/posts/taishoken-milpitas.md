@@ -6,6 +6,9 @@ address: "158 Ranch Dr, Milpitas, CA 95035"
 lat: 37.4323
 lng: -121.8996
 image: ""
+region: "Bay Area"
+cuisine: "Ramen"
+city: "Milpitas"
 serious: true
 ---
 
