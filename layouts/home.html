@@ -21,7 +21,7 @@
       {{ $r := . }}
       {{ $n := 0 }}
       {{ range $sorted }}{{ if eq (.Params.region | default "Other") $r }}{{ $n = add $n 1 }}{{ end }}{{ end }}
-      <button class="region-tile{{ if eq $r "West LA" }} active{{ end }}" id="tile-{{ $r | urlize }}" onclick="showRegion('{{ $r }}')">
+      <button class="region-tile" id="tile-{{ $r | urlize }}" onclick="showRegion('{{ $r }}')">
         <span class="region-tile-name">{{ $r }}</span>
         <span class="region-tile-count">{{ $n }} spot{{ if ne $n 1 }}s{{ end }}</span>
       </button>
@@ -30,7 +30,7 @@
 
     {{ range $regions }}
     {{ $r := . }}
-    <div id="region-{{ $r | urlize }}" class="region-list"{{ if ne $r "West LA" }} style="display:none;"{{ end }}>
+    <div id="region-{{ $r | urlize }}" class="region-list" style="display:none;">
       {{ $found := false }}
       {{ range $sorted }}
       {{ if eq (.Params.region | default "Other") $r }}
@@ -67,9 +67,15 @@
       regions.forEach(function(r) {
         var slug = r.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
         var list = document.getElementById('region-' + slug);
-        if (list) list.style.display = (r === region) ? 'flex' : 'none';
         var tile = document.getElementById('tile-' + slug);
-        if (tile) tile.classList.toggle('active', r === region);
+        if (r === region) {
+          var isOpen = list && list.style.display === 'flex';
+          if (list) list.style.display = isOpen ? 'none' : 'flex';
+          if (tile) tile.classList.toggle('active', !isOpen);
+        } else {
+          if (list) list.style.display = 'none';
+          if (tile) tile.classList.remove('active');
+        }
       });
     }
     function toggleSpot(row) {
