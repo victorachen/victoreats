@@ -6,6 +6,10 @@ address: "800 Langdon St, Memorial Union, Madison, WI 53706"
 lat: 43.075894344599
 lng: -89.398977944916
 image: "/images/der-rathskeller-wisconsin-union.jpg"
+featured_image: "/images/der-rathskeller-wisconsin-union.jpg"
+region: "Other"
+cuisine: "German"
+city: "Madison"
 serious: true
 ---
 
