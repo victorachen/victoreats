@@ -6,6 +6,7 @@
     <button class="tab-btn active" id="tab-serious-btn" onclick="showTab('serious')">Regions</button>
     <button class="tab-btn" id="tab-experiences-btn" onclick="showTab('experiences')">Experiences</button>
     <button class="tab-btn" id="tab-map-btn" onclick="showTab('map')">Map</button>
+    <button class="tab-btn" id="tab-wishlist-btn" onclick="showTab('wishlist')">Wish List</button>
   </div>
 
   {{ $posts := where .Site.RegularPages "Section" "posts" }}
@@ -130,6 +131,31 @@
       </span>
     </div>
     <div id="map" style="height:600px; width:100%; border-radius:8px;"></div>
+  </div>
+
+  {{/* Wish List View — places to try */}}
+  <div id="view-wishlist" class="tab-content" style="display:none;">
+    <div class="wish-list">
+      {{ $wishes := .Site.Data.wishlist.items }}
+      {{ range $wishes }}
+      <div class="wish-row">
+        <div>
+          <span class="wish-name">{{ .name }}</span>
+          {{ with .area }}<span class="wish-area">{{ . }}</span>{{ end }}
+          {{ with .note }}<p class="wish-note">{{ . }}</p>{{ end }}
+        </div>
+        <button type="button" class="wish-remove-btn" onclick="removeWish({{ .id }})">Remove</button>
+      </div>
+      {{ end }}
+      {{ if not $wishes }}<p class="wish-empty">Nothing on the list yet — add a place you want to try below.</p>{{ end }}
+    </div>
+    <div class="wish-add">
+      <h3>Add a place</h3>
+      <input type="text" id="wish-name" placeholder="Restaurant name">
+      <input type="text" id="wish-area" placeholder="Area (e.g. DTLA, 626)">
+      <input type="text" id="wish-note" placeholder="Why you want to go (optional)">
+      <button type="button" class="wish-add-btn" onclick="addWish()">Add to wish list</button>
+    </div>
   </div>
 
 </div>
