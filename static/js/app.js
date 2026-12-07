@@ -9,7 +9,7 @@ const WORKER = 'https://victoreats-edit.vchen2120.workers.dev';
 // ---- Tab switching ----
 
 function showTab(tab) {
-  var tabs = ['serious', 'map', 'experiences'];
+  var tabs = ['serious', 'experiences', 'map', 'wishlist'];
   tabs.forEach(function(t) {
     document.getElementById('view-' + t).style.display = t === tab ? 'block' : 'none';
     document.getElementById('tab-' + t + '-btn').classList.toggle('active', t === tab);
@@ -240,5 +240,76 @@ async function deletePost() {
   } finally {
     document.getElementById('edit-delete-btn').disabled = false;
     document.getElementById('edit-delete-btn').textContent = 'Delete';
+  }
+}
+
+// ---- Wish List ----
+
+async function addWish() {
+  var name = document.getElementById('wish-name').value.trim();
+  var area = document.getElementById('wish-area').value.trim();
+  var note = document.getElementById('wish-note').value.trim();
+  if (!name) { alert('Give it a name first.'); return; }
+
+  var btn = document.querySelector('.wish-add-btn');
+  btn.disabled = true;
+  btn.textContent = 'Adding...';
+
+  try {
+    var path = 'data/wishlist.json';
+    var res = await fetch(WORKER + '/contents/' + path);
+    if (!res.ok) throw new Error('Failed to load wish list: ' + res.status);
+    var fileData = await res.json();
+    var data = JSON.parse(decodeURIComponent(escape(atob(fileData.content))));
+    data.items = data.items || [];
+    data.items.push({ id: Date.now(), name: name, area: area, note: note });
+
+    var updateRes = await fetch(WORKER + '/contents/' + path, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        message: 'Add ' + name + ' to wish list',
+        content: btoa(unescape(encodeURIComponent(JSON.stringify(data, null, 2)))),
+        sha: fileData.sha
+      })
+    });
+    if (!updateRes.ok) throw new Error('Failed to save: ' + updateRes.status);
+
+    alert('Added! Site will rebuild in about a minute.');
+    location.reload();
+  } catch (e) {
+    alert('Error: ' + e.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Add to wish list';
+  }
+}
+
+async function removeWish(id) {
+  if (!confirm('Remove this from your wish list?')) return;
+
+  try {
+    var path = 'data/wishlist.json';
+    var res = await fetch(WORKER + '/contents/' + path);
+    if (!res.ok) throw new Error('Failed to load wish list: ' + res.status);
+    var fileData = await res.json();
+    var data = JSON.parse(decodeURIComponent(escape(atob(fileData.content))));
+    data.items = (data.items || []).filter(function(item) { return item.id !== id; });
+
+    var updateRes = await fetch(WORKER + '/contents/' + path, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        message: 'Remove from wish list',
+        content: btoa(unescape(encodeURIComponent(JSON.stringify(data, null, 2)))),
+        sha: fileData.sha
+      })
+    });
+    if (!updateRes.ok) throw new Error('Failed to save: ' + updateRes.status);
+
+    alert('Removed! Site will rebuild in about a minute.');
+    location.reload();
+  } catch (e) {
+    alert('Error: ' + e.message);
   }
 }
