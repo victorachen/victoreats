@@ -13,7 +13,7 @@
 
   {{/* Regions View — restaurants grouped by region */}}
   <div id="view-serious" class="tab-content">
-    {{ $regions := slice "West LA" "626 area" "Inland" "Bay Area" "International" "Other" }}
+    {{ $regions := slice "West LA" "626 area" "Inland" "Orange County" "Bay Area" "International" "Other" }}
     {{ $sorted := sort $posts "Title" "asc" }}
 
     <div class="region-tiles">
@@ -48,6 +48,7 @@
         <div class="region-detail" style="display:none;">
           {{ with $p.Params.image }}<img src="{{ . }}" alt="{{ $p.Title }}" loading="lazy">{{ end }}
           <div class="region-review">{{ $p.Content }}</div>
+          <div class="region-date">{{ $p.Date.Format "January 2, 2006" }}</div>
           <div class="region-detail-actions">
             <button type="button" class="region-collapse-btn" onclick="toggleSpot(this.closest('.region-item').querySelector('.region-row'))">Collapse</button>
             <a class="region-full-link" href="{{ $p.RelPermalink }}">Full page →</a>
@@ -62,7 +63,7 @@
 
     <script>
     function showRegion(region) {
-      var regions = ['West LA', '626 area', 'Inland', 'Bay Area', 'International', 'Other'];
+      var regions = ['West LA', '626 area', 'Inland', 'Orange County', 'Bay Area', 'International', 'Other'];
       regions.forEach(function(r) {
         var slug = r.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
         var list = document.getElementById('region-' + slug);
