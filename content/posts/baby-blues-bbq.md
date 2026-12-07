@@ -7,6 +7,9 @@ lat: 34.00046
 lng: -118.46524
 image: "/images/baby-blues-bbq.jpg"
 featured_image: "/images/baby-blues-bbq.jpg"
+region: "West LA"
+cuisine: "BBQ"
+city: "Venice"
 serious: true
 ---
 
