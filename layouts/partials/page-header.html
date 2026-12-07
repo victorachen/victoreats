@@ -1,0 +1,17 @@
+{{ $featured_image := .Params.featured_image }}
+{{ if $featured_image }}
+<header>
+  <div class="bg-black">
+    {{ partial "site-navigation.html" . }}
+  </div>
+  <div class="mw7 center ph3 pv4">
+    <img src="{{ $featured_image }}" alt="{{ .Title }}" class="w-100 db">
+  </div>
+</header>
+{{ else }}
+<header>
+  <div class="{{ .Site.Params.background_color_class | default "bg-black" }}">
+    {{ partial "site-navigation.html" . }}
+  </div>
+</header>
+{{ end }}
