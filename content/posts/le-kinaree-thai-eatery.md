@@ -8,7 +8,7 @@ lng: -117.68998
 image: "/images/le-kinaree-thai-eatery.jpg"
 featured_image: "/images/le-kinaree-thai-eatery.jpg"
 serious: true
-region: Inland
+region: 626 area
 cuisine: Thai
 city: Chino Hills
 ---
