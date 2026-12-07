@@ -6,6 +6,7 @@ address: "444 Lincoln Blvd, Venice, CA 90291"
 lat: 34.00046
 lng: -118.46524
 image: "/images/baby-blues-bbq.jpg"
+featured_image: "/images/baby-blues-bbq.jpg"
 serious: true
 ---
 
