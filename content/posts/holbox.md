@@ -8,7 +8,7 @@ lng: -118.27819
 image: "/images/holbox.jpg"
 featured_image: "/images/holbox.jpg"
 serious: true
-region: Other
+region: DTLA
 cuisine: Mexican
 city: Los Angeles
 ---
