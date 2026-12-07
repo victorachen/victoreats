@@ -7,7 +7,7 @@ lat: 43.075894344599
 lng: -89.398977944916
 image: "/images/der-rathskeller-wisconsin-union.jpg"
 featured_image: "/images/der-rathskeller-wisconsin-union.jpg"
-region: "Other"
+region: "International"
 cuisine: "German"
 city: "Madison"
 serious: true
