@@ -13,7 +13,7 @@
 
   {{/* Regions View — restaurants grouped by region */}}
   <div id="view-serious" class="tab-content">
-    {{ $regions := slice "West LA" "626 area" "Inland" "Bay Area" "Other" }}
+    {{ $regions := slice "West LA" "626 area" "Inland" "Bay Area" "International" "Other" }}
     {{ $sorted := sort $posts "Title" "asc" }}
 
     <div class="region-tiles">
@@ -50,7 +50,7 @@
 
     <script>
     function showRegion(region) {
-      var regions = ['West LA', '626 area', 'Inland', 'Bay Area', 'Other'];
+      var regions = ['West LA', '626 area', 'Inland', 'Bay Area', 'International', 'Other'];
       regions.forEach(function(r) {
         var slug = r.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
         var list = document.getElementById('region-' + slug);
