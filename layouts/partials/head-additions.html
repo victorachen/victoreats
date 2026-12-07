@@ -357,6 +357,23 @@
   .region-full-link:hover { color: #e25822; }
   .region-date { font-size: 0.8rem; color: #999; margin-top: 0.5rem; font-weight: 600; letter-spacing: 0.02em; }
 
+  /* ---- Wish List ---- */
+  .wish-list { display: flex; flex-direction: column; gap: 0.6rem; }
+  .wish-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; background: #fff; border-radius: 8px; padding: 0.9rem 1rem; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+  .wish-name { font-weight: 700; color: #222; font-size: 1.05rem; }
+  .wish-area { font-size: 0.85rem; color: #888; margin-left: 0.5rem; }
+  .wish-note { font-size: 0.95rem; color: #444; margin: 0.35rem 0 0; line-height: 1.5; }
+  .wish-empty { color: #888; font-size: 0.95rem; padding: 1rem; text-align: center; }
+  .wish-remove-btn { padding: 0.35rem 1rem; border: 1px solid #ddd; background: #fafafa; border-radius: 5px; font-size: 0.8rem; color: #888; cursor: pointer; font-family: inherit; flex-shrink: 0; }
+  .wish-remove-btn:hover { background: #f0f0f0; color: #d33; border-color: #d33; }
+  .wish-add { background: #fff; border-radius: 8px; padding: 1.25rem; box-shadow: 0 2px 8px rgba(0,0,0,0.06); margin-top: 1rem; }
+  .wish-add h3 { margin: 0 0 0.75rem 0; font-size: 1rem; }
+  .wish-add input[type="text"] { width: 100%; padding: 0.5rem 0.65rem; border: 1px solid #ddd; border-radius: 6px; font-size: 0.9rem; font-family: inherit; box-sizing: border-box; margin-bottom: 0.6rem; }
+  .wish-add input[type="text"]:focus { outline: none; border-color: #e25822; }
+  .wish-add-btn { padding: 0.6rem 1.25rem; background: #e25822; color: #fff; border: none; border-radius: 6px; font-size: 0.95rem; font-weight: 600; cursor: pointer; font-family: inherit; }
+  .wish-add-btn:hover { background: #c94d1d; }
+  .wish-add-btn:disabled { background: #ccc; cursor: default; }
+
   /* ---- Responsive ---- */
   @media (max-width: 600px) {
     .card-grid {
