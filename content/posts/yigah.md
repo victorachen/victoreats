@@ -7,7 +7,7 @@ lat: 33.6881949
 lng: -117.8329379
 image: "/images/yigah.jpg"
 featured_image: "/images/yigah.jpg"
-region: "Other"
+region: "Orange County"
 cuisine: "Korean"
 city: "Irvine"
 serious: true
