@@ -6,6 +6,10 @@ address: "2750 Alton Pkwy, Irvine, CA 92606"
 lat: 33.6881949
 lng: -117.8329379
 image: "/images/yigah.jpg"
+featured_image: "/images/yigah.jpg"
+region: "Other"
+cuisine: "Korean"
+city: "Irvine"
 serious: true
 ---
 
