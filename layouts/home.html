@@ -7,10 +7,12 @@
     <button class="tab-btn" id="tab-experiences-btn" onclick="showTab('experiences')">Experiences</button>
     <button class="tab-btn" id="tab-map-btn" onclick="showTab('map')">Map</button>
     <button class="tab-btn" id="tab-wishlist-btn" onclick="showTab('wishlist')">Wish List</button>
+    <button class="tab-btn" id="tab-recipes-btn" onclick="showTab('recipes')">Recipes</button>
   </div>
 
   {{ $posts := where .Site.RegularPages "Section" "posts" }}
   {{ $experiences := where .Site.RegularPages "Section" "experiences" }}
+  {{ $recipes := where .Site.RegularPages "Section" "recipes" }}
 
   {{/* Regions View — restaurants grouped by region */}}
   <div id="view-serious" class="tab-content">
@@ -156,6 +158,31 @@
       <input type="text" id="wish-note" placeholder="Why you want to go (optional)">
       <button type="button" class="wish-add-btn" onclick="addWish()">Add to wish list</button>
     </div>
+  </div>
+
+  {{/* Recipes View — newest first */}}
+  <div id="view-recipes" class="tab-content" style="display:none;">
+    {{ $sortedRecipes := sort $recipes "Date" "desc" }}
+    {{ range $sortedRecipes }}
+    {{ $p := . }}
+    <div class="region-item">
+      <div class="region-row" onclick="toggleSpot(this)">
+        <button type="button" class="region-name">{{ $p.Title }}</button>
+        <span class="region-city">{{ $p.Date.Format "January 2, 2006" }}</span>
+        <span class="region-chevron">▾</span>
+      </div>
+      <div class="region-detail" style="display:none;">
+        {{ with $p.Params.image }}<img src="{{ . }}" alt="{{ $p.Title }}" loading="lazy">{{ end }}
+        <div class="region-review">{{ $p.Content }}</div>
+        <div class="region-date">{{ $p.Date.Format "January 2, 2006" }}</div>
+        <div class="region-detail-actions">
+          <button type="button" class="region-collapse-btn" onclick="toggleSpot(this.closest('.region-item').querySelector('.region-row'))">Collapse</button>
+          <a class="region-full-link" href="{{ $p.RelPermalink }}">Full page →</a>
+        </div>
+      </div>
+    </div>
+    {{ end }}
+    {{ if not $recipes }}<p class="region-empty">No recipes yet.</p>{{ end }}
   </div>
 
 </div>
